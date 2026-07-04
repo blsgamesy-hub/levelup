@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>레벨업</title>
+<meta name="theme-color" content="#E9EDEA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="레벨업">
+<link rel="manifest" href="manifest_levelup.json">
+<link rel="icon" href="icon_192_levelup.png">
+<link rel="apple-touch-icon" href="icon_192_levelup.png">
+<style>
+:root{
+  --ink:#E9EDEA;
+  --ink2:#F4F6F3;
+  --panel:#FBFCFA;
+  --panel2:#F4F6F3;
+  --panel3:#E9EDEA;
+  --line:#DBE0DB;
+  --line2:#8A928C;
+  --text:#39413B;
+  --text-dim:#6F776F;
+  --text-faint:#78827A;
+  --sage:#4E6A4A;
+  --sage-mid:#7A9B76;
+  --sage-tint:rgba(78,106,74,.14);
+  --amber:#2F7A52;
+  --amber-cta:#68C793;
+  --amber-tint:rgba(47,122,82,.14);
+  --rust:#9C4B36;
+  --rust-tint:rgba(156,75,54,.14);
+  --shadow:0 1px 2px rgba(57,65,59,.05), 0 8px 20px rgba(57,65,59,.07);
+  --radius:12px;
+  --radius-lg:18px;
+  --mono: ui-monospace, "SF Mono", "D2Coding", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Pretendard, Roboto, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--text);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+}
+#app{
+  max-width:520px;
+  margin:0 auto;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  background:
+    linear-gradient(180deg, var(--ink2) 0%, var(--ink) 120px);
+}
+::selection{background:var(--amber-tint);}
+button{font-family:inherit;}
+input,select,textarea{font-family:inherit;}
+
+/* ---------- topbar ---------- */
+#topbar{
+  position:sticky; top:0; z-index:20;
+  padding:calc(10px + var(--safe-top)) 16px 10px;
+  background:linear-gradient(180deg, var(--ink2) 70%, transparent);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+#topbar .eyebrow{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.14em;
+  color:var(--text-faint);
+  text-transform:uppercase;
+  margin-bottom:2px;
+}
+#topbar h1{
+  font-size:19px; margin:0; font-weight:700; letter-spacing:-.01em;
+}
+#topbar .badges{
+  margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;
+}
+
+/* ---------- main view ---------- */
+#view{
+  flex:1;
+  padding:14px 16px calc(96px + var(--safe-bottom));
+}
+
+/* ---------- tabbar ---------- */
+#tabbar{
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:0; width:100%; max-width:520px;
+  display:grid; grid-template-columns:repeat(6,1fr);
+  background:var(--panel);
+  border-top:1px solid var(--line);
+  padding-bottom:var(--safe-bottom);
+  z-index:30;
+}
+#tabbar button{
+  background:none; border:none; color:var(--text-faint);
+  padding:9px 2px calc(7px + var(--safe-bottom)*0);
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  font-size:10.5px; letter-spacing:.01em; cursor:pointer;
+}
+#tabbar button .ic{width:20px;height:20px;display:block;}
+#tabbar button.active{color:var(--amber);}
+#tabbar button.active .ic svg{stroke:var(--amber);}
+#tabbar button .ic svg{stroke:var(--text-faint); transition:stroke .15s;}
+
+/* ---------- typography helpers ---------- */
+.section-title{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--text-faint); margin:0 0 8px;
+  display:flex; align-items:center; gap:8px;
+}
+.section-title::after{content:"";flex:1;height:1px;background:var(--line);}
+h2.pagehead{font-size:17px;margin:0 0 12px;font-weight:700;}
+.muted{color:var(--text-dim);}
+.faint{color:var(--text-faint);}
+.num{font-family:var(--mono); font-variant-numeric:tabular-nums;}
+
+/* ---------- cards / rows ---------- */
+.card-row{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:12px 13px;
+  margin-bottom:8px;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+}
+.card-row:active{background:var(--panel2);}
+.card-row .row-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+.card-row .name{font-weight:600; font-size:14.5px;}
+.card-row .cat{font-family:var(--mono); font-size:10px; color:var(--text-faint); letter-spacing:.06em;}
+.card-row .def{font-size:12.5px; color:var(--text-dim); margin-top:4px; line-height:1.5;}
+.chips{display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;}
+.chip{
+  font-family:var(--mono); font-size:10.5px; padding:2.5px 8px; border-radius:20px;
+  border:1px solid var(--line2); color:var(--text-dim); letter-spacing:.02em;
+}
+.chip.tag{}
+.chip.buff{border-color:var(--sage); color:var(--sage); background:var(--sage-tint);}
+.chip.debuff{border-color:var(--rust); color:var(--rust); background:var(--rust-tint);}
+.chip.dday{border-color:var(--amber); color:var(--amber); background:var(--amber-tint);}
+.chip.pin{border-color:var(--amber); color:var(--amber); background:var(--amber-tint);}
+.chip.small{padding:1.5px 6px;font-size:9.5px;}
+
+/* ---------- gauge (5-zone) ---------- */
+.gauge5{display:flex; gap:3px;}
+.gauge5 .seg{flex:1; height:8px; border-radius:2px; background:var(--panel3); border:1px solid var(--line);}
+.gauge5 .seg.fill0{background:#9C4B36;border-color:#9C4B36;}
+.gauge5 .seg.fill1{background:#A8703C;border-color:#A8703C;}
+.gauge5 .seg.fill2{background:#8F6329;border-color:#8F6329;}
+.gauge5 .seg.fill3{background:#6B8B64;border-color:#6B8B64;}
+.gauge5 .seg.fill4{background:#4E6A4A;border-color:#4E6A4A;}
+.gauge-wrap{margin-top:8px;}
+.gauge-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--text-faint);margin-top:4px;}
+.gauge-label .z{color:var(--text-dim);}
+
+/* ---------- pips (quota) ---------- */
+.pips{display:flex; gap:4px;}
+.pip{width:16px;height:16px;border:1.5px solid var(--line2); border-radius:3px;}
+.pip.on{background:var(--amber); border-color:var(--amber);}
+
+/* ---------- level ---------- */
+.level-row{display:flex; align-items:center; gap:8px; margin-top:6px;}
+.level-badge{font-family:var(--mono); font-size:10.5px; color:var(--amber); border:1px solid var(--amber); border-radius:5px; padding:1px 6px;}
+.level-bar{flex:1; height:5px; background:var(--panel3); border-radius:3px; overflow:hidden;}
+.level-bar > i{display:block; height:100%; background:var(--amber);}
+
+/* ---------- mission board ---------- */
+.mission-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-lg); padding:14px; margin-bottom:10px; box-shadow:var(--shadow);}
+.mission-card .mtitle{font-weight:700; font-size:15px;}
+.mission-card .msub{font-size:11.5px; color:var(--text-faint); margin-top:2px; font-family:var(--mono);}
+.mission-card .mmeta{display:flex; justify-content:space-between; align-items:center; margin-top:12px;}
+.check-row{display:flex; gap:10px; margin-top:12px;}
+.check-btn{
+  flex:1; padding:11px; border-radius:var(--radius); border:1px solid var(--amber);
+  background:var(--amber-tint); color:var(--amber); font-weight:700; font-size:13.5px;
+  cursor:pointer;
+}
+.check-btn.done{background:var(--amber-cta); border-color:var(--amber-cta); color:var(--text);}
+.exp-btn{
+  padding:11px 14px; border-radius:var(--radius); border:1px solid var(--line2);
+  background:none; color:var(--text-dim); font-size:13px; cursor:pointer;
+}
+.tiny-btn{
+  border:1px solid var(--line2); background:none; color:var(--text-faint);
+  font-size:11px; padding:4px 9px; border-radius:20px; cursor:pointer; font-family:var(--mono);
+}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:11px 16px; border-radius:var(--radius); font-size:13.5px; font-weight:600;
+  border:1px solid var(--line2); background:var(--panel2); color:var(--text); cursor:pointer;
+}
+.btn-primary{background:var(--text); border-color:var(--text); color:var(--ink2);}
+.btn-ghost{background:none; border-color:var(--line);}
+.btn-danger{background:none; border-color:var(--rust); color:var(--rust);}
+.btn-block{display:flex; width:100%;}
+.fab{
+  position:fixed; right:calc(50% - 260px + 18px); bottom:calc(88px + var(--safe-bottom));
+  width:52px; height:52px; border-radius:50%; background:var(--text); color:var(--ink2);
+  border:none; font-size:26px; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 6px 18px rgba(57,65,59,.25); z-index:25; cursor:pointer;
+}
+@media (max-width:520px){ .fab{right:18px;} }
+
+/* ---------- segmented toggle ---------- */
+.segmented{display:flex; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:3px; margin-bottom:14px;}
+.segmented button{
+  flex:1; border:none; background:none; color:var(--text-faint); padding:7px 4px;
+  border-radius:16px; font-size:12.5px; cursor:pointer; font-weight:600;
+}
+.segmented button.active{background:var(--panel3); color:var(--amber);}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:14px;}
+.field label{display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; color:var(--text-faint); text-transform:uppercase; margin-bottom:6px;}
+.field input[type=text], .field input[type=number], .field input[type=date], .field select, .field textarea{
+  width:100%; background:var(--panel2); border:1px solid var(--line2); color:var(--text);
+  border-radius:8px; padding:10px 11px; font-size:14px; outline:none;
+}
+.field textarea{resize:vertical; min-height:64px; line-height:1.5;}
+.field input:focus, .field select:focus, .field textarea:focus{border-color:var(--amber);}
+.field-hint{font-size:11px; color:var(--text-faint); margin-top:5px;}
+.field-row{display:flex; gap:10px;}
+.field-row > .field{flex:1;}
+.checkline{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim);}
+.dir-toggle{display:flex; gap:6px;}
+.dir-toggle button{
+  flex:1; padding:9px; border-radius:8px; border:1px solid var(--line2); background:var(--panel2);
+  color:var(--text-dim); font-size:16px; cursor:pointer;
+}
+.dir-toggle button.active-up{background:var(--sage-tint); border-color:var(--sage); color:var(--sage);}
+.dir-toggle button.active-down{background:var(--rust-tint); border-color:var(--rust); color:var(--rust);}
+.dir-toggle button.active-mid{background:var(--amber-tint); border-color:var(--amber); color:var(--amber);}
+.list-mini{margin-top:8px;}
+.list-mini .item{display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; margin-bottom:6px; font-size:13px;}
+.list-mini .item .x{color:var(--text-faint); cursor:pointer; padding:2px 6px;}
+.effect-tag{font-family:var(--mono); font-size:12px;}
+.effect-tag.up{color:var(--sage);}
+.effect-tag.down{color:var(--rust);}
+
+/* ---------- modal ---------- */
+#modal-root{position:fixed; inset:0; z-index:100; pointer-events:none;}
+.modal-overlay{
+  position:absolute; inset:0; background:rgba(6,8,11,.72);
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; transition:opacity .18s; pointer-events:none;
+}
+.modal-overlay.show{opacity:1; pointer-events:all;}
+.modal-panel{
+  width:100%; max-width:520px; max-height:88vh; overflow-y:auto;
+  background:var(--panel); border:1px solid var(--line); border-bottom:none;
+  border-radius:18px 18px 0 0; padding:18px 18px calc(24px + var(--safe-bottom));
+  transform:translateY(16px); transition:transform .18s;
+}
+.modal-overlay.show .modal-panel{transform:translateY(0);}
+.modal-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+.modal-header h3{margin:0; font-size:16px;}
+.modal-close{background:none;border:none;color:var(--text-faint);font-size:20px;cursor:pointer;padding:4px 8px;}
+.modal-actions{display:flex; gap:10px; margin-top:18px;}
+
+/* ---------- detail sections ---------- */
+.detail-section{margin-bottom:20px;}
+.timeline{border-left:2px solid var(--line); padding-left:12px; margin-top:8px;}
+.timeline .t-item{margin-bottom:10px; font-size:13px;}
+.timeline .t-item .ts{font-family:var(--mono); font-size:10.5px; color:var(--text-faint); display:block; margin-bottom:2px;}
+.log-add{display:flex; gap:8px; margin-top:10px;}
+.log-add input{flex:1; background:var(--panel2); border:1px solid var(--line2); border-radius:8px; padding:9px 11px; color:var(--text); font-size:13px;}
+
+/* ---------- filter bar ---------- */
+.filter-bar{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px;}
+.filter-bar::-webkit-scrollbar{display:none;}
+.filter-chip{
+  white-space:nowrap; font-family:var(--mono); font-size:11.5px; padding:6px 12px; border-radius:20px;
+  border:1px solid var(--line2); color:var(--text-dim); background:var(--panel2); cursor:pointer;
+}
+.filter-chip.active{background:var(--amber-tint); border-color:var(--amber); color:var(--amber);}
+.search-box{width:100%; background:var(--panel2); border:1px solid var(--line2); border-radius:20px; padding:10px 14px; color:var(--text); font-size:13.5px; margin-bottom:12px;}
+
+/* ---------- empty state ---------- */
+.empty-state{padding:38px 10px; text-align:center;}
+.empty-state .glyph{font-family:var(--mono); font-size:28px; color:var(--line2); margin-bottom:10px;}
+.empty-state p{color:var(--text-faint); font-size:13px; line-height:1.6; margin:0 auto; max-width:280px;}
+
+/* ---------- settlement ---------- */
+.week-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+.week-nav button{background:var(--panel); border:1px solid var(--line); color:var(--text-dim); width:36px;height:36px;border-radius:8px;font-size:16px;cursor:pointer;}
+.week-nav .wk-label{font-family:var(--mono); font-size:12.5px; color:var(--text-dim); text-align:center;}
+.report-row{display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--line);}
+.report-row:last-child{border-bottom:none;}
+.trend{font-family:var(--mono); font-size:12px;}
+.trend.up{color:var(--sage);} .trend.down{color:var(--rust);} .trend.flat{color:var(--text-faint);}
+.stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px;}
+.stat-grid .cell{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:10px 8px; text-align:center;}
+.stat-grid .cell .n{font-family:var(--mono); font-size:19px; color:var(--amber); font-weight:700;}
+.stat-grid .cell .l{font-size:10.5px; color:var(--text-faint); margin-top:3px;}
+
+/* ---------- toast ---------- */
+#toast{position:fixed; bottom:calc(96px + var(--safe-bottom)); left:50%; transform:translateX(-50%) translateY(10px);
+  background:var(--panel3); border:1px solid var(--line2); color:var(--text); padding:10px 16px; border-radius:20px;
+  font-size:12.5px; opacity:0; pointer-events:none; transition:all .2s; z-index:200; white-space:nowrap;}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+hr.div{border:none; border-top:1px solid var(--line); margin:18px 0;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <div class="eyebrow" id="tb-eyebrow">LEVELUP</div>
+        <h1 id="tb-title">미션</h1>
+      </div>
+      <button id="settings-btn" aria-label="설정" style="background:none;border:1px solid var(--line2);color:var(--text-faint);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px;">⚙</button>
+    </div>
+    <div class="badges" id="tb-badges"></div>
+  </div>
+  <main id="view"></main>
+  <button class="fab" id="fab" style="display:none;">＋</button>
+  <nav id="tabbar">
+    <button data-tab="mission" class="active">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h3"/></svg></span>
+      미션
+    </button>
+    <button data-tab="activity">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg></span>
+      활동
+    </button>
+    <button data-tab="environment">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+      환경
+    </button>
+    <button data-tab="character">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-4 3.2-6.5 7-6.5S19 16 19 20"/></svg></span>
+      캐릭터
+    </button>
+    <button data-tab="encyclopedia">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/></svg></span>
+      도감
+    </button>
+    <button data-tab="settlement">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9M12 19V5M19 19v-6"/></svg></span>
+      결산
+    </button>
+  </nav>
+</div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =========================================================
+   레벨업 — 육성 게임 엔진
+   ========================================================= */
+
+/* ---------- constants ---------- */
+const CATS = {
+  trait:      {label:'기질',      group:'stat',   short:'기질'},
+  growth:     {label:'성장 스탯',  group:'stat',   short:'성장'},
+  resource:   {label:'자원',      group:'stat',   short:'자원'},
+  condition:  {label:'컨디션',    group:'stat',   short:'컨디션'},
+  buff:       {label:'버프',      group:'event',  short:'버프'},
+  debuff:     {label:'디버프',    group:'event',  short:'디버프'},
+  activity:   {label:'활동',      group:'action', short:'활동'},
+  skill:      {label:'스킬',      group:'action', short:'스킬'},
+  equipment:  {label:'장비',      group:'gear',   short:'장비'},
+  environment:{label:'환경',      group:'gear',   short:'환경'},
+  mission:    {label:'미션',      group:'mission',short:'미션'}
+};
+const STAT_CATS = ['trait','growth','resource','condition'];
+const GAUGE_CATS = ['resource','condition'];
+const EVENT_CATS = ['buff','debuff'];
+const ACTION_CATS = ['activity','skill'];
+const ZONES = ['방전','위험','버팀','쾌적','최상'];
+const CONF_LABEL = {guess:'추측', observed:'몇 번 관측됨', certain:'확실'};
+const WEEKDAY_LABEL = ['일','월','화','수','목','금','토'];
+
+/* ---------- utils ---------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function nowIso(){ return new Date().toISOString(); }
+function pad2(n){ return n<10 ? '0'+n : ''+n; }
+function fmtDate(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function parseDate(s){ if(!s) return null; const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function todayStr(){ return fmtDate(new Date()); }
+function fmtTs(iso){
+  const d = new Date(iso);
+  return d.getFullYear()+'.'+pad2(d.getMonth()+1)+'.'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
+function fmtTsShort(iso){
+  const d = new Date(iso);
+  return d.getFullYear()+'.'+pad2(d.getMonth()+1)+'.'+pad2(d.getDate());
+}
+function addDays(d, n){ const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+function startOfWeek(date, weekStartDay){
+  const day = date.getDay();
+  let diff = day - weekStartDay;
+  if(diff < 0) diff += 7;
+  const r = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  r.setDate(r.getDate()-diff);
+  return r;
+}
+function weekKeyFor(date, weekStartDay){ return fmtDate(startOfWeek(date, weekStartDay)); }
+function escHtml(s){
+  if(s===undefined||s===null) return '';
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._h);
+  toast._h = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ---------- DB ---------- */
+const DB = (function(){
+  const KEY = 'levelup_data_v1';
+  let data = null;
+
+  function blank(){
+    return { version:1, settings:{ weekStartDay:1, reflections:{} }, cards:{}, relationships:{} };
+  }
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      data = raw ? JSON.parse(raw) : blank();
+      if(!data.settings) data.settings = {weekStartDay:1, reflections:{}};
+      if(data.settings.weekStartDay===undefined) data.settings.weekStartDay = 1;
+      if(!data.settings.reflections) data.settings.reflections = {};
+      if(!data.cards) data.cards = {};
+      if(!data.relationships) data.relationships = {};
+    }catch(e){
+      console.error('load failed', e);
+      data = blank();
+    }
+    migrateLegacyEnvironments();
+    return data;
+  }
+  function migrateLegacyEnvironments(){
+    const envByName = {};
+    Object.values(data.cards).forEach(c=>{ if(c.majorCategory==='environment') envByName[c.name] = c.id; });
+    let changed = false;
+    Object.values(data.cards).forEach(eq=>{
+      if(eq.majorCategory!=='equipment') return;
+      if(eq.environmentId===undefined) { eq.environmentId = null; changed = true; }
+      if(!eq.environmentId && eq.applicableMap && eq.applicableMap.trim()){
+        const name = eq.applicableMap.trim();
+        let envId = envByName[name];
+        if(!envId){
+          const env = newCard('environment');
+          env.name = name;
+          data.cards[env.id] = env;
+          envByName[name] = env.id;
+          envId = env.id;
+        }
+        eq.environmentId = envId;
+        delete eq.applicableMap;
+        changed = true;
+      }
+    });
+    if(changed) save();
+  }
+  function save(){
+    invalidateCompletionIndex();
+    localStorage.setItem(KEY, JSON.stringify(data));
+  }
+  function all(){ return data; }
+  function getCard(id){ return data.cards[id] || null; }
+  function getCardsByCat(cat){
+    return Object.values(data.cards).filter(c=>c.majorCategory===cat);
+  }
+  function getCardsByCats(cats){
+    return Object.values(data.cards).filter(c=>cats.includes(c.majorCategory));
+  }
+  function newCard(majorCategory){
+    const c = {
+      id: uid(), majorCategory, name:'', tags:[], definition:'',
+      effects:[], memo:'',
+      log:[], history:[], pinned:false,
+      createdAt: nowIso(), updatedAt: nowIso()
+    };
+    if(majorCategory==='growth'){ c.limitText=''; c.limitHistory=[]; }
+    if(GAUGE_CATS.includes(majorCategory)){ c.zone=2; c.zoneHistory=[]; }
+    if(EVENT_CATS.includes(majorCategory)){ c.active=false; c.activatedAt=null; c.cycleDays=null; c.nextDate=null; }
+    if(majorCategory==='skill'){ c.proficiencyLog=[]; }
+    if(majorCategory==='equipment'){ c.status='uninstalled'; c.environmentId=null; c.autoUninstallEventId=null; }
+    if(majorCategory==='mission'){
+      c.subjectId=null; c.frequencyType='weekN'; c.frequencyCount=3; c.criteria='';
+      c.durationWeeks=4; c.startDate=todayStr(); c.attemptNumber=1; c.active=true; c.endedAt=null;
+      c.performanceLogs=[]; c.experienceLogs=[]; c.lastReview=null;
+    }
+    return c;
+  }
+  function upsertCard(card){
+    card.updatedAt = nowIso();
+    data.cards[card.id] = card;
+    save();
+    return card;
+  }
+  function deleteCard(id){
+    delete data.cards[id];
+    Object.values(data.relationships).forEach(r=>{
+      r.chain.forEach(g=>{ g.items = g.items.filter(it=>it.cardId!==id); });
+    });
+    save();
+  }
+  function addHistory(id, text){
+    const c = getCard(id); if(!c) return;
+    c.history.unshift({id:uid(), ts:nowIso(), text});
+    upsertCard(c);
+  }
+  function addLog(id, text){
+    const c = getCard(id); if(!c) return;
+    c.log.unshift({id:uid(), ts:nowIso(), text});
+    upsertCard(c);
+  }
+  function addHistoryLocal(c, text){ c.history.unshift({id:uid(), ts:nowIso(), text}); }
+
+  function relationships(){ return Object.values(data.relationships).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)); }
+  function upsertRelationship(rel){
+    rel.updatedAt = nowIso();
+    data.relationships[rel.id] = rel;
+    save();
+    return rel;
+  }
+  function deleteRelationship(id){ delete data.relationships[id]; save(); }
+
+  function exportJSON(){ return JSON.stringify(data, null, 2); }
+  function importJSON(text){
+    const parsed = JSON.parse(text);
+    if(!parsed || !parsed.cards) throw new Error('올바른 백업 파일이 아닙니다.');
+    data = parsed;
+    if(!data.settings) data.settings={weekStartDay:1, reflections:{}};
+    if(data.settings.weekStartDay===undefined) data.settings.weekStartDay = 1;
+    if(!data.settings.reflections) data.settings.reflections = {};
+    if(!data.cards) data.cards = {};
+    if(!data.relationships) data.relationships={};
+    migrateLegacyEnvironments();
+    save();
+  }
+
+  return { load, save, all, getCard, getCardsByCat, getCardsByCats, newCard, upsertCard, deleteCard,
+           addHistory, addLog, addHistoryLocal, relationships, upsertRelationship, deleteRelationship,
+           exportJSON, importJSON };
+})();
+
+/* ---------- level curve (5-1) ---------- */
+function levelIncrement(levelIdx){
+  // increment needed to go from level levelIdx -> levelIdx+1 (levelIdx starts at 1)
+  let inc = 3;
+  for(let i=2;i<=levelIdx;i++){ inc += i; }
+  return inc;
+}
+function levelInfo(count){
+  let level = 1, remaining = count, need = levelIncrement(1);
+  while(remaining >= need){
+    remaining -= need;
+    level += 1;
+    need = levelIncrement(level);
+  }
+  return { level, progress: remaining, need };
+}
+
+/* ---------- completion counts (auto aggregate, cached) ---------- */
+let _compIdx = null;
+function invalidateCompletionIndex(){ _compIdx = null; }
+function completionCountFor(cardId){
+  if(!_compIdx){
+    _compIdx = {};
+    DB.getCardsByCat('mission').forEach(m=>{
+      if(!m.subjectId) return;
+      const n = m.performanceLogs.filter(p=>p.result).length;
+      _compIdx[m.subjectId] = (_compIdx[m.subjectId]||0) + n;
+    });
+  }
+  return _compIdx[cardId] || 0;
+}
+function missionsForSubject(cardId){
+  return DB.getCardsByCat('mission').filter(m=>m.subjectId===cardId);
+}
+function toggleEquipStatus(id){
+  const card = DB.getCard(id); if(!card) return;
+  card.status = card.status==='installed' ? 'uninstalled' : 'installed';
+  DB.addHistoryLocal(card, card.status==='installed'?'설치됨':'해제됨');
+  DB.upsertCard(card);
+}
+function toggleEventActive(id, explicitState){
+  const card = DB.getCard(id); if(!card) return;
+  card.active = (explicitState!==undefined) ? explicitState : !card.active;
+  card.activatedAt = card.active ? nowIso() : null;
+  DB.addHistoryLocal(card, card.active?'활성화됨':'비활성화됨');
+  if(card.active){
+    DB.getCardsByCat('equipment').forEach(eq=>{
+      if(eq.autoUninstallEventId===card.id && eq.status==='installed'){
+        eq.status='uninstalled';
+        DB.addHistoryLocal(eq, `"${card.name}" 발생으로 자동 해제됨`);
+        DB.upsertCard(eq);
+      }
+    });
+  }
+  DB.upsertCard(card);
+}
+
+/* ---------- rendering helpers ---------- */
+function catBadgeHtml(cat){
+  return `<span class="cat">${CATS[cat] ? CATS[cat].short : cat}</span>`;
+}
+function tagsHtml(tags){
+  if(!tags || !tags.length) return '';
+  return `<div class="chips">${tags.map(t=>`<span class="chip tag">${escHtml(t)}</span>`).join('')}</div>`;
+}
+function gaugeHtml(zone){
+  let segs='';
+  for(let i=0;i<5;i++){ segs += `<div class="seg ${i<=zone?'fill'+zone:''}"></div>`; }
+  return `<div class="gauge-wrap"><div class="gauge5">${segs}</div><div class="gauge-label"><span class="z">${ZONES[0]}</span><span class="z" style="color:var(--amber)">${ZONES[zone]}</span><span class="z">${ZONES[4]}</span></div></div>`;
+}
+function zoneClass(i){ return i<=1 ? 'active-down' : (i>=3 ? 'active-up' : 'active-mid'); }
+function pipsHtml(done, total){
+  let s='';
+  for(let i=0;i<total;i++){ s+= `<div class="pip ${i<done?'on':''}"></div>`; }
+  return `<div class="pips">${s}</div>`;
+}
+function cardNameById(id){
+  const c = DB.getCard(id);
+  return c ? c.name : '(삭제된 카드)';
+}
+function effectsChipsHtml(effects){
+  if(!effects || !effects.length) return '<span class="faint" style="font-size:12.5px;">효과 없음</span>';
+  return effects.map(e=>{
+    const dirIcon = e.dir==='up' ? '↑' : '↓';
+    const cls = e.dir==='up' ? 'buff' : 'debuff';
+    return `<span class="chip ${cls}">${escHtml(cardNameById(e.targetId))} ${dirIcon}</span>`;
+  }).join('');
+}
+
+/* ---------- modal system ---------- */
+function showModal(html, opts){
+  opts = opts || {};
+  const root = document.getElementById('modal-root');
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `<div class="modal-panel">${html}</div>`;
+  root.appendChild(overlay);
+  requestAnimationFrame(()=>overlay.classList.add('show'));
+  overlay.addEventListener('mousedown', (e)=>{ if(e.target===overlay) closeModal(overlay); });
+  const panel = overlay.querySelector('.modal-panel');
+  panel.addEventListener('click', (e)=>{
+    const closeEl = e.target.closest('[data-close-modal]');
+    if(closeEl) closeModal(overlay);
+  });
+  if(opts.onMount) opts.onMount(panel, ()=>closeModal(overlay));
+  return overlay;
+}
+function closeModal(overlay){
+  overlay.classList.remove('show');
+  // 닫힘 애니메이션 동안 DOM에 남는 사이, 같은 모달을 다시 열면 id가 중복되므로 즉시 무효화
+  overlay.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  setTimeout(()=>overlay.remove(), 200);
+}
+function modalHeader(title){
+  return `<div class="modal-header"><h3>${escHtml(title)}</h3><button class="modal-close" data-close-modal>×</button></div>`;
+}
+
+/* ---------- app state / navigation ---------- */
+const APP = {
+  tab: 'mission',
+  charSub: 'sheet',        // sheet | status | relations
+  activityFilter: 'all',   // all | activity | skill
+  envSub: 'event',         // event | equipment | context
+  settleView: 'week',      // week | month
+  settleOffset: 0,         // weeks back from current
+  encFilter: { cats: [], tags: [], missionLinked: null, q: '' },
+};
+
+function setTab(tab){
+  APP.tab = tab;
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  render();
+}
+function topbar(title, eyebrow, badgesHtml){
+  document.getElementById('tb-title').textContent = title;
+  document.getElementById('tb-eyebrow').textContent = eyebrow || 'LEVELUP';
+  document.getElementById('tb-badges').innerHTML = badgesHtml || '';
+}
+function statusBadgesHtml(){
+  let out = '';
+  DB.getCardsByCat('debuff').filter(c=>c.active).forEach(c=>{
+    out += `<span class="chip debuff">${escHtml(c.name)}</span>`;
+  });
+  DB.getCardsByCat('buff').filter(c=>c.active).forEach(c=>{
+    out += `<span class="chip buff">${escHtml(c.name)}</span>`;
+  });
+  EVENT_CATS.forEach(cat=>{
+    DB.getCardsByCat(cat).forEach(c=>{
+      if(c.nextDate){
+        const d = daysBetween(new Date(new Date().toDateString()), parseDate(c.nextDate));
+        if(d<=14) out += `<span class="chip dday">${escHtml(c.name)} D${d===0?'-DAY':(d>0?('-'+d):('+'+(-d)))}</span>`;
+      }
+    });
+  });
+  return out;
+}
+function rollCycleDate(c){
+  if(!c.nextDate || !c.cycleDays) return false;
+  let changed=false;
+  let nd = parseDate(c.nextDate);
+  const today = new Date(new Date().toDateString());
+  while(nd < today){ nd = addDays(nd, c.cycleDays); changed=true; }
+  if(changed){ c.nextDate = fmtDate(nd); }
+  return changed;
+}
+function rollAllCycleDates(){
+  let any = false;
+  DB.getCardsByCats(EVENT_CATS).forEach(c=>{ if(rollCycleDate(c)) any = true; });
+  if(any) DB.save();
+}
+
+function render(){
+  rollAllCycleDates();
+  const view = document.getElementById('view');
+  const fab = document.getElementById('fab');
+  fab.style.display = 'none';
+  fab.onclick = null;
+  if(APP.tab==='mission'){
+    topbar('미션', 'LEVELUP · HOME', statusBadgesHtml());
+    view.innerHTML = renderMissionTab();
+    bindMissionTab();
+    fab.style.display='flex';
+    fab.onclick = ()=>openMissionForm();
+  } else if(APP.tab==='activity'){
+    topbar('활동', 'LEVELUP · ACTIONS', '');
+    view.innerHTML = renderActivityTab();
+    bindActivityTab();
+    fab.style.display='flex';
+    fab.onclick = ()=>openCatPicker(['activity','skill']);
+  } else if(APP.tab==='environment'){
+    topbar('환경', 'LEVELUP · SURROUNDINGS', '');
+    view.innerHTML = renderEnvironmentTab();
+    bindEnvironmentTab();
+    fab.style.display='flex';
+    fab.onclick = ()=>{
+      if(APP.envSub==='event') openCatPicker(['buff','debuff']);
+      else if(APP.envSub==='equipment') openCatPicker(['equipment']);
+      else openCatPicker(['environment']);
+    };
+  } else if(APP.tab==='character'){
+    topbar('캐릭터', 'LEVELUP · CHARACTER', statusBadgesHtml());
+    view.innerHTML = renderCharacterTab();
+    bindCharacterTab();
+    if(APP.charSub!=='relations'){
+      fab.style.display='flex';
+      fab.onclick = ()=>{
+        if(APP.charSub==='sheet') openCatPicker(['trait','growth']);
+        else openCatPicker(['resource','condition']);
+      };
+    } else {
+      fab.style.display='flex';
+      fab.onclick = ()=>openRelationForm();
+    }
+  } else if(APP.tab==='encyclopedia'){
+    topbar('도감', 'LEVELUP · ARCHIVE', '');
+    view.innerHTML = renderEncyclopediaTab();
+    bindEncyclopediaTab();
+    fab.style.display='flex';
+    fab.onclick = ()=>openCatPicker(Object.keys(CATS));
+  } else if(APP.tab==='settlement'){
+    topbar('결산', 'LEVELUP · REPORT', '');
+    view.innerHTML = renderSettlementTab();
+    bindSettlementTab();
+  }
+}
+function openCatPicker(cats){
+  const html = `
+    ${modalHeader('무엇을 새로 만들까요')}
+    <div class="list-mini">
+      ${cats.map(c=>`<div class="item" data-pick-cat="${c}" style="cursor:pointer;"><span>${CATS[c].label}</span><span class="faint">＋</span></div>`).join('')}
+    </div>
+  `;
+  const ov = showModal(html, { onMount:(panel, close)=>{
+    panel.querySelectorAll('[data-pick-cat]').forEach(el=>{
+      el.addEventListener('click', ()=>{ const cat = el.dataset.pickCat; close(); openCardForm(cat); });
+    });
+  }});
+}
+
+/* =========================================================
+   미션 탭 (홈)
+   ========================================================= */
+function weekRangeForOffset(offset){
+  const wsd = DB.all().settings.weekStartDay;
+  const base = startOfWeek(addDays(new Date(), -7*offset), wsd);
+  const end = addDays(base, 6);
+  return { start: base, end };
+}
+function missionWeekProgress(m, weekStart, weekEnd){
+  const logs = m.performanceLogs.filter(p=>{
+    const d = parseDate(p.date);
+    return d >= weekStart && d <= weekEnd && p.result;
+  });
+  return logs.length;
+}
+function missionQuotaTotal(m){
+  if(m.frequencyType==='daily') return 7;
+  if(m.frequencyType==='weekN') return m.frequencyCount;
+  if(m.frequencyType==='monthN') return m.frequencyCount;
+  return m.frequencyCount||1;
+}
+function countMissionLogsInRange(m, start, end){
+  return m.performanceLogs.filter(p=>{
+    if(!p.result) return false;
+    const d = parseDate(p.date);
+    return d >= start && d <= end;
+  }).length;
+}
+/* 빈도 유형에 맞는 기간 기준 진행률: monthN은 주가 아니라 해당 월 누적으로 센다.
+   주가 두 달에 걸치면 주 중간일(시작+3일, ISO 관례)이 속한 달을 기준으로 삼는다 */
+function missionPeriodProgress(m, weekStart, weekEnd){
+  if(m.frequencyType==='monthN'){
+    const mid = addDays(weekStart, 3);
+    const ms = new Date(mid.getFullYear(), mid.getMonth(), 1);
+    const me = new Date(mid.getFullYear(), mid.getMonth()+1, 0);
+    return { done: countMissionLogsInRange(m, ms, me), total: m.frequencyCount||1, monthly:true };
+  }
+  return { done: missionWeekProgress(m, weekStart, weekEnd), total: missionQuotaTotal(m), monthly:false };
+}
+function missionWeekOf(m){
+  const start = parseDate(m.startDate);
+  const wsd = DB.all().settings.weekStartDay;
+  const missionWeekStart = startOfWeek(start, wsd);
+  const curWeekStart = startOfWeek(new Date(), wsd);
+  const wk = Math.floor(daysBetween(missionWeekStart, curWeekStart)/7) + 1;
+  return Math.max(1, wk);
+}
+function todayLoggedFor(m){
+  return m.performanceLogs.some(p=>p.date===todayStr() && p.result);
+}
+
+function renderMissionTab(){
+  const missions = DB.getCardsByCat('mission').filter(m=>m.active).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+  const {start, end} = weekRangeForOffset(0);
+  if(!missions.length){
+    return `<div class="empty-state">
+      <div class="glyph">▢▢▢</div>
+      <p>진행 중인 미션이 없습니다.<br>아래 ＋ 버튼으로 첫 미션을 만들어보세요.<br>미션은 활동·스킬 카드에 연결되어, 왜 하는지를 항상 보여줍니다.</p>
+    </div>`;
+  }
+  let out = `<div class="section-title">이번 주 · ${fmtTsShort2(start)} – ${fmtTsShort2(end)}</div>`;
+  missions.forEach(m=>{
+    const subj = m.subjectId ? DB.getCard(m.subjectId) : null;
+    const prog = missionPeriodProgress(m, start, end);
+    const done = prog.done, total = prog.total;
+    const weekOf = missionWeekOf(m);
+    const overDuration = weekOf > m.durationWeeks;
+    const checkedToday = todayLoggedFor(m);
+    out += `<div class="mission-card" data-mission-id="${m.id}">
+      <div class="row-top">
+        <div>
+          <div class="mtitle" data-open-mission="${m.id}" style="cursor:pointer;">${escHtml(m.name || (subj?subj.name:'미션'))}</div>
+          <div class="msub">${subj ? escHtml(subj.name)+' · ' : ''}${escHtml(m.criteria||'')}</div>
+        </div>
+        <span class="tiny-btn" data-end-mission="${m.id}">조기종료</span>
+      </div>
+      <div class="mmeta">
+        ${pipsHtml(done, total)}
+        <span class="faint num" style="font-size:11.5px;">${prog.monthly?'이번 달 기준 · ':''}${m.durationWeeks?('전체 '+m.durationWeeks+'주 중 '+Math.min(weekOf,m.durationWeeks)+'주차'+(overDuration?' · 기간 종료':'')):''}</span>
+      </div>
+      <div class="check-row">
+        <button class="check-btn ${checkedToday?'done':''}" data-check-mission="${m.id}">${checkedToday?'오늘 완료됨 ✓':'오늘 수행 체크'}</button>
+        <button class="exp-btn" data-exp-mission="${m.id}">경험담</button>
+      </div>
+    </div>`;
+  });
+  const ended = DB.getCardsByCat('mission').filter(m=>!m.active);
+  if(ended.length){
+    out += `<div class="section-title" style="margin-top:22px;">종료된 미션</div>`;
+    ended.slice(0,6).forEach(m=>{
+      out += `<div class="card-row" data-open-mission="${m.id}">
+        <div class="row-top"><span class="name">${escHtml(m.name)}</span><span class="cat">${m.attemptNumber>1?(m.attemptNumber+'회째'):''}</span></div>
+        <div class="def">${escHtml(m.criteria||'')}</div>
+      </div>`;
+    });
+  }
+  return out;
+}
+function fmtTsShort2(d){ return (d.getMonth()+1)+'.'+d.getDate(); }
+
+function bindMissionTab(){
+  const view = document.getElementById('view');
+  view.querySelectorAll('[data-check-mission]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      toggleMissionCheck(btn.dataset.checkMission);
+    });
+  });
+  view.querySelectorAll('[data-exp-mission]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{ e.stopPropagation(); openExperienceLog(btn.dataset.expMission); });
+  });
+  view.querySelectorAll('[data-end-mission]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{ e.stopPropagation(); confirmEndMission(btn.dataset.endMission); });
+  });
+  view.querySelectorAll('[data-open-mission]').forEach(el=>{
+    el.addEventListener('click', ()=>openCardDetail(el.dataset.openMission));
+  });
+}
+function toggleMissionCheckDate(id, date){
+  const m = DB.getCard(id); if(!m) return false;
+  const idx = m.performanceLogs.findIndex(p=>p.date===date);
+  let nowOn;
+  if(idx>=0 && m.performanceLogs[idx].result){
+    m.performanceLogs.splice(idx,1);
+    nowOn = false;
+  } else {
+    if(idx>=0) m.performanceLogs.splice(idx,1);
+    m.performanceLogs.unshift({id:uid(), ts:nowIso(), date, result:true});
+    nowOn = true;
+  }
+  DB.upsertCard(m);
+  return nowOn;
+}
+function toggleMissionCheck(id){
+  const nowOn = toggleMissionCheckDate(id, todayStr());
+  toast(nowOn ? '수행을 기록했습니다' : '오늘 체크를 취소했습니다');
+  render();
+}
+function confirmEndMission(id){
+  const m = DB.getCard(id); if(!m) return;
+  const html = `${modalHeader('미션 조기종료')}
+    <p class="muted" style="font-size:13.5px; line-height:1.6;">"${escHtml(m.name)}"을(를) 종료합니다. 지금까지의 기록은 그대로 남습니다.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal style="flex:1;">취소</button>
+      <button class="btn btn-danger" id="do-end" style="flex:1;">종료</button>
+    </div>`;
+  showModal(html, {onMount:(panel, close)=>{
+    panel.querySelector('#do-end').addEventListener('click', ()=>{
+      m.active=false; m.endedAt=nowIso();
+      DB.addHistory(m.id, '조기종료됨');
+      DB.upsertCard(m);
+      close(); render(); toast('미션을 종료했습니다');
+    });
+  }});
+}
+function openExperienceLog(id){
+  const html = `${modalHeader('경험담')}
+    <div class="field"><label>이번 수행에 대한 기록</label>
+      <textarea id="exp-text" placeholder="자유롭게 적어주세요"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal style="flex:1;">취소</button>
+      <button class="btn btn-primary" id="save-exp" style="flex:1;">저장</button>
+    </div>`;
+  showModal(html, {onMount:(panel, close)=>{
+    panel.querySelector('#save-exp').addEventListener('click', ()=>{
+      const t = panel.querySelector('#exp-text').value.trim();
+      if(!t) return close();
+      const m = DB.getCard(id);
+      m.experienceLogs.unshift({id:uid(), ts:nowIso(), text:t});
+      DB.upsertCard(m);
+      close(); toast('경험담을 저장했습니다');
+    });
+  }});
+}
+
+/* =========================================================
+   미션 생성 폼
+   ========================================================= */
+function openMissionForm(){
+  const actionCards = DB.getCardsByCats(ACTION_CATS).sort((a,b)=>a.name.localeCompare(b.name));
+  const html = `${modalHeader('새 미션')}
+    <div class="field">
+      <label>주제 행동</label>
+      <select id="m-subject">
+        <option value="">선택 안 함</option>
+        ${actionCards.map(c=>`<option value="${c.id}">[${CATS[c.majorCategory].short}] ${escHtml(c.name)}</option>`).join('')}
+        <option value="__new_activity">+ 새 활동 만들기</option>
+        <option value="__new_skill">+ 새 스킬 만들기</option>
+      </select>
+      <div class="field-hint" id="m-subject-hint"></div>
+    </div>
+    <div class="field"><label>미션 이름</label><input type="text" id="m-name" placeholder="예: 링피트"></div>
+    <div class="field-row">
+      <div class="field"><label>빈도</label>
+        <select id="m-freqtype">
+          <option value="daily">매일</option>
+          <option value="weekN" selected>주 N회</option>
+          <option value="monthN">월 N회</option>
+        </select>
+      </div>
+      <div class="field" id="m-freqcount-wrap"><label>N회</label><input type="number" id="m-freqcount" value="3" min="1"></div>
+    </div>
+    <div class="field"><label>회당 완료 판정선</label><input type="text" id="m-criteria" placeholder="예: 2스테이지 이상"></div>
+    <div class="field-row">
+      <div class="field"><label>기간(주)</label><input type="number" id="m-duration" value="4" min="1"></div>
+      <div class="field"><label>시작일</label><input type="date" id="m-start" value="${todayStr()}"></div>
+    </div>
+    <div id="m-warning"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal style="flex:1;">취소</button>
+      <button class="btn btn-primary" id="save-mission" style="flex:1;">만들기</button>
+    </div>`;
+  showModal(html, {onMount:(panel, close)=>{
+    const freqType = panel.querySelector('#m-freqtype');
+    const freqWrap = panel.querySelector('#m-freqcount-wrap');
+    function syncFreq(){ freqWrap.style.display = freqType.value==='daily' ? 'none' : 'block'; }
+    freqType.addEventListener('change', syncFreq); syncFreq();
+
+    const subjSel = panel.querySelector('#m-subject');
+    subjSel.addEventListener('change', ()=>{
+      const warn = panel.querySelector('#m-subject-hint');
+      warn.innerHTML = '';
+      if(subjSel.value==='__new_activity' || subjSel.value==='__new_skill'){
+        const cat = subjSel.value==='__new_activity' ? 'activity' : 'skill';
+        closeModalKeepingSubject(panel, close, ()=>{
+          openCardForm(cat, null, (newCard)=>{ openMissionForm(); setTimeout(()=>{
+            const nsel = document.querySelector('#m-subject');
+            if(nsel){ nsel.value = newCard.id; nsel.dispatchEvent(new Event('change')); }
+          },50); });
+        });
+        return;
+      }
+      const c = DB.getCard(subjSel.value);
+      if(c){
+        const limitCard = (c.effects||[]).map(e=>DB.getCard(e.targetId)).find(t=>t && t.majorCategory==='growth' && t.limitText);
+        if(limitCard){
+          warn.innerHTML = `<span class="faint">연결된 성장 스탯 "${escHtml(limitCard.name)}"의 한계치: "${escHtml(limitCard.limitText)}" — 미션 조건이 이 한계를 넘지 않는지 확인하세요.</span>`;
+        }
+      }
+    });
+
+    panel.querySelector('#save-mission').addEventListener('click', ()=>{
+      const name = panel.querySelector('#m-name').value.trim();
+      if(!name){ toast('미션 이름을 입력하세요'); return; }
+      const subjectId = subjSel.value && !subjSel.value.startsWith('__') ? subjSel.value : null;
+      const m = DB.newCard('mission');
+      m.name = name;
+      m.subjectId = subjectId;
+      m.frequencyType = freqType.value;
+      m.frequencyCount = parseInt(panel.querySelector('#m-freqcount').value)||1;
+      m.criteria = panel.querySelector('#m-criteria').value.trim();
+      m.durationWeeks = parseInt(panel.querySelector('#m-duration').value)||4;
+      m.startDate = panel.querySelector('#m-start').value || todayStr();
+      m.attemptNumber = 1;
+      DB.upsertCard(m);
+      close(); render(); toast('미션을 만들었습니다');
+    });
+  }});
+}
+function closeModalKeepingSubject(panel, close, fn){ close(); fn(); }
+
+/* 미션 재시작 (재사용) */
+function restartMission(id){
+  const old = DB.getCard(id); if(!old) return;
+  const m = DB.newCard('mission');
+  Object.assign(m, {
+    name: old.name, subjectId: old.subjectId, frequencyType: old.frequencyType,
+    frequencyCount: old.frequencyCount, criteria: old.criteria, durationWeeks: old.durationWeeks,
+    startDate: todayStr(), attemptNumber: (old.attemptNumber||1)+1, active:true
+  });
+  DB.upsertCard(m);
+  toast('미션을 다시 시작합니다 ('+m.attemptNumber+'회째)');
+  render();
+}
+
+/* =========================================================
+   카드 생성/수정 폼 (공통 카드 - trait/growth/resource/condition/buff/debuff/activity/skill/equipment)
+   ========================================================= */
+function openCardForm(cat, existingId, onSaved){
+  const isEdit = !!existingId;
+  const card = isEdit ? DB.getCard(existingId) : DB.newCard(cat);
+  let tmpTags = card.tags.slice();
+  let tmpEffects = (card.effects||[]).slice();
+
+  const showEffects = ['buff','debuff','activity','skill','equipment','environment'].includes(cat);
+  const showCycle = EVENT_CATS.includes(cat);
+  const showGrowth = cat==='growth';
+  const showGauge = GAUGE_CATS.includes(cat);
+  const showEquip = cat==='equipment';
+
+  const html = `${modalHeader((isEdit?'카드 수정 · ':'새 카드 · ')+CATS[cat].label)}
+    <div class="field"><label>이름</label><input type="text" id="c-name" value="${escHtml(card.name)}" placeholder="이름"></div>
+    <div class="field"><label>태그</label>
+      <div id="c-tags" class="chips" style="margin-bottom:8px;"></div>
+      <input type="text" id="c-tag-input" placeholder="태그 입력 후 Enter">
+    </div>
+    <div class="field"><label>정의</label><textarea id="c-def" placeholder="이 카드에 대한 설명">${escHtml(card.definition)}</textarea></div>
+
+    ${showGrowth ? `
+    <div class="field"><label>한계치 (텍스트)</label><input type="text" id="c-limit" value="${escHtml(card.limitText||'')}" placeholder="예: 걷기 추정 1시간, 초과 시 골반 디버프"></div>
+    ` : ''}
+
+    ${showGauge ? `
+    <div class="field"><label>현재 상태</label>
+      <div class="dir-toggle" id="c-zone-toggle">
+        ${ZONES.map((z,i)=>`<button type="button" data-zone="${i}" class="${i===(card.zone!==undefined?card.zone:2)?zoneClass(i):''}" style="font-size:11.5px;">${z}</button>`).join('')}
+      </div>
+    </div>
+    ` : ''}
+
+    ${showEffects ? `
+    <div class="field"><label>효과</label>
+      <div id="c-effects-list" class="list-mini"></div>
+      <div class="field-row" style="margin-top:8px;">
+        <div class="field" style="margin-bottom:0;">
+          <select id="c-eff-target">
+            <optgroup label="기질">${DB.getCardsByCat('trait').map(c=>`<option value="${c.id}">${escHtml(c.name)}</option>`).join('')}</optgroup>
+            <optgroup label="성장 스탯">${DB.getCardsByCat('growth').map(c=>`<option value="${c.id}">${escHtml(c.name)}</option>`).join('')}</optgroup>
+            <optgroup label="자원">${DB.getCardsByCat('resource').map(c=>`<option value="${c.id}">${escHtml(c.name)}</option>`).join('')}</optgroup>
+            <optgroup label="컨디션">${DB.getCardsByCat('condition').map(c=>`<option value="${c.id}">${escHtml(c.name)}</option>`).join('')}</optgroup>
+            <option value="__new">+ 새 스탯 만들기</option>
+          </select>
+        </div>
+      </div>
+      <div id="c-eff-new-wrap" style="display:none; margin-top:8px;">
+        <div class="field-row">
+          <div class="field" style="margin-bottom:0;"><input type="text" id="c-eff-new-name" placeholder="새 스탯 이름"></div>
+          <div class="field" style="margin-bottom:0; flex:0 0 110px;"><select id="c-eff-new-cat">
+            <option value="growth">성장 스탯</option><option value="trait">기질</option>
+            <option value="resource">자원</option><option value="condition">컨디션</option>
+          </select></div>
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:8px; align-items:center;">
+        <div class="dir-toggle" style="flex:0 0 auto; width:100px;">
+          <button type="button" id="c-eff-up" class="active-up">↑</button>
+          <button type="button" id="c-eff-down">↓</button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="c-eff-add" style="flex:1;">효과 추가</button>
+      </div>
+    </div>
+    ` : ''}
+
+    ${showEquip ? `
+    <div class="field"><label>상태</label>
+      <select id="c-status"><option value="uninstalled" ${card.status==='uninstalled'?'selected':''}>해제됨</option><option value="installed" ${card.status==='installed'?'selected':''}>설치됨</option></select>
+    </div>
+    <div class="field"><label>적용 환경 (작동 조건)</label>
+      <select id="c-env">
+        <option value="">없음</option>
+        ${DB.getCardsByCat('environment').sort((a,b)=>a.name.localeCompare(b.name)).map(e=>`<option value="${e.id}" ${card.environmentId===e.id?'selected':''}>${escHtml(e.name)}</option>`).join('')}
+        <option value="__new">+ 새 환경 만들기</option>
+      </select>
+      <div id="c-env-new-wrap" style="display:none; margin-top:8px;">
+        <div class="field-row">
+          <div class="field" style="margin-bottom:0;"><input type="text" id="c-env-new-name" placeholder="새 환경 이름 (예: 혼자 있는 집)"></div>
+          <button type="button" class="btn btn-ghost" id="c-env-new-add" style="flex:0 0 auto;">만들기</button>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label>자동 해제 이벤트 (선택)</label>
+      <select id="c-autouninstall">
+        <option value="">없음</option>
+        ${DB.getCardsByCat('debuff').concat(DB.getCardsByCat('buff')).map(c=>`<option value="${c.id}" ${card.autoUninstallEventId===c.id?'selected':''}>${escHtml(c.name)}</option>`).join('')}
+      </select>
+      <div class="field-hint">해당 이벤트가 활성화되면 이 장비가 자동으로 해제됩니다.</div>
+    </div>
+    ` : ''}
+
+    ${showCycle ? `
+    <div class="field"><label>주기 (선택 — 배지로 D-day 표시)</label>
+      <div class="field-row">
+        <div class="field" style="margin-bottom:0;"><input type="number" id="c-cycledays" placeholder="주기(일)" value="${card.cycleDays||''}"></div>
+        <div class="field" style="margin-bottom:0;"><input type="date" id="c-nextdate" value="${card.nextDate||''}"></div>
+      </div>
+    </div>
+    ` : ''}
+
+    <label class="checkline"><input type="checkbox" id="c-pin" ${card.pinned?'checked':''}> 도감 상단 고정</label>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal style="flex:1;">취소</button>
+      <button class="btn btn-primary" id="c-save" style="flex:1;">${isEdit?'저장':'만들기'}</button>
+    </div>
+    ${isEdit ? `<button class="btn btn-danger btn-block" id="c-delete" style="margin-top:10px;">카드 삭제</button>` : ''}
+  `;
+
+  showModal(html, {onMount:(panel, close)=>{
+    function renderTags(){
+      panel.querySelector('#c-tags').innerHTML = tmpTags.map((t,i)=>`<span class="chip tag">${escHtml(t)} <span data-rm-tag="${i}" style="cursor:pointer;">×</span></span>`).join('');
+      panel.querySelectorAll('[data-rm-tag]').forEach(x=>x.addEventListener('click', ()=>{ tmpTags.splice(parseInt(x.dataset.rmTag),1); renderTags(); }));
+    }
+    renderTags();
+    panel.querySelector('#c-tag-input').addEventListener('keydown', (e)=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        const v = e.target.value.trim();
+        if(v){ tmpTags.push(v); e.target.value=''; renderTags(); }
+      }
+    });
+
+    if(showEquip){
+      const envSel = panel.querySelector('#c-env');
+      const envNewWrap = panel.querySelector('#c-env-new-wrap');
+      envSel.addEventListener('change', ()=>{ envNewWrap.style.display = envSel.value==='__new' ? 'block' : 'none'; });
+      panel.querySelector('#c-env-new-add').addEventListener('click', ()=>{
+        const nm = panel.querySelector('#c-env-new-name').value.trim();
+        if(!nm){ toast('환경 이름을 입력하세요'); return; }
+        const env = DB.newCard('environment');
+        env.name = nm;
+        DB.upsertCard(env);
+        const opt = document.createElement('option');
+        opt.value = env.id; opt.textContent = nm;
+        envSel.insertBefore(opt, envSel.querySelector('option[value="__new"]'));
+        envSel.value = env.id;
+        envNewWrap.style.display = 'none';
+        toast('환경을 만들었습니다');
+      });
+    }
+
+    if(showGauge){
+      panel.querySelectorAll('#c-zone-toggle button').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          panel.querySelectorAll('#c-zone-toggle button').forEach(x=>x.classList.remove('active-up','active-down','active-mid'));
+          b.classList.add(zoneClass(parseInt(b.dataset.zone)));
+          panel.querySelector('#c-zone-toggle').dataset.value = b.dataset.zone;
+        });
+      });
+      panel.querySelector('#c-zone-toggle').dataset.value = (card.zone!==undefined?card.zone:2);
+    }
+
+    if(showEffects){
+      let dir = 'up';
+      function renderEff(){
+        panel.querySelector('#c-effects-list').innerHTML = tmpEffects.map((e,i)=>`
+          <div class="item"><span class="effect-tag ${e.dir}">${escHtml(cardNameById(e.targetId))} ${e.dir==='up'?'↑':'↓'}</span><span class="x" data-rm-eff="${i}">×</span></div>
+        `).join('') || '<div class="faint" style="font-size:12.5px;">아직 없음</div>';
+        panel.querySelectorAll('[data-rm-eff]').forEach(x=>x.addEventListener('click', ()=>{ tmpEffects.splice(parseInt(x.dataset.rmEff),1); renderEff(); }));
+      }
+      renderEff();
+      const upBtn = panel.querySelector('#c-eff-up'), downBtn = panel.querySelector('#c-eff-down');
+      upBtn.addEventListener('click', ()=>{ dir='up'; upBtn.classList.add('active-up'); downBtn.classList.remove('active-down'); });
+      downBtn.addEventListener('click', ()=>{ dir='down'; downBtn.classList.add('active-down'); upBtn.classList.remove('active-up'); });
+      const targetSel = panel.querySelector('#c-eff-target');
+      const newWrap = panel.querySelector('#c-eff-new-wrap');
+      targetSel.addEventListener('change', ()=>{ newWrap.style.display = targetSel.value==='__new' ? 'block' : 'none'; });
+      panel.querySelector('#c-eff-add').addEventListener('click', ()=>{
+        let targetId = targetSel.value;
+        if(!targetId){ toast('스탯을 선택하세요'); return; }
+        if(targetId==='__new'){
+          const nm = panel.querySelector('#c-eff-new-name').value.trim();
+          const ncat = panel.querySelector('#c-eff-new-cat').value;
+          if(!nm){ toast('새 스탯 이름을 입력하세요'); return; }
+          const nc = DB.newCard(ncat); nc.name = nm; DB.upsertCard(nc);
+          targetId = nc.id;
+          const og = targetSel.querySelector(`optgroup[label="${ncat==='growth'?'성장 스탯':ncat==='trait'?'기질':ncat==='resource'?'자원':'컨디션'}"]`);
+          if(og){ const opt=document.createElement('option'); opt.value=nc.id; opt.textContent=nm; og.appendChild(opt); }
+          panel.querySelector('#c-eff-new-name').value=''; newWrap.style.display='none';
+        }
+        tmpEffects.push({targetId, dir});
+        targetSel.value='';
+        renderEff();
+      });
+    }
+
+    panel.querySelector('#c-save').addEventListener('click', ()=>{
+      const name = panel.querySelector('#c-name').value.trim();
+      if(!name){ toast('이름을 입력하세요'); return; }
+      const prevName = card.name;
+      card.name = name;
+      card.tags = tmpTags;
+      card.definition = panel.querySelector('#c-def').value.trim();
+      if(showGrowth){
+        const newLimit = panel.querySelector('#c-limit').value.trim();
+        if(newLimit && newLimit !== card.limitText){
+          card.limitHistory = card.limitHistory || [];
+          card.limitHistory.push({id:uid(), ts:nowIso(), value:newLimit});
+        }
+        card.limitText = newLimit;
+      }
+      if(showGauge){
+        const z = parseInt(panel.querySelector('#c-zone-toggle').dataset.value);
+        if(card.zone!==z){
+          card.zoneHistory = card.zoneHistory||[];
+          card.zoneHistory.unshift({id:uid(), ts:nowIso(), zone:z});
+        }
+        card.zone = z;
+      }
+      if(showEffects){ card.effects = tmpEffects; }
+      if(showEquip){
+        card.status = panel.querySelector('#c-status').value;
+        const envSel = panel.querySelector('#c-env');
+        card.environmentId = envSel.value==='__new' ? (card.environmentId||null) : (envSel.value || null);
+        card.autoUninstallEventId = panel.querySelector('#c-autouninstall').value || null;
+      }
+      if(showCycle){
+        const cd = parseInt(panel.querySelector('#c-cycledays').value);
+        card.cycleDays = cd || null;
+        card.nextDate = panel.querySelector('#c-nextdate').value || null;
+      }
+      const pinned = panel.querySelector('#c-pin').checked;
+      if(isEdit){
+        if(prevName!==name) card.history.unshift({id:uid(), ts:nowIso(), text:`이름 변경: ${prevName} → ${name}`});
+      }
+      card.pinned = pinned;
+      DB.upsertCard(card);
+      close(); render(); toast(isEdit?'저장했습니다':'카드를 만들었습니다');
+      if(onSaved) onSaved(card);
+    });
+
+    if(isEdit){
+      panel.querySelector('#c-delete').addEventListener('click', ()=>{
+        if(confirm('"'+card.name+'" 카드를 삭제할까요? 이 동작은 되돌릴 수 없습니다.')){
+          DB.deleteCard(card.id);
+          close(); render(); toast('삭제했습니다');
+        }
+      });
+    }
+  }});
+}
+
+/* =========================================================
+   카드 상세 보기
+   ========================================================= */
+function relationshipsInvolving(cardId){
+  return DB.relationships().filter(r=>r.chain.some(g=>g.items.some(it=>it.cardId===cardId)));
+}
+function relationshipText(r){
+  return r.chain.map((g,gi)=>{
+    const items = g.items.map(it=>escHtml(cardNameById(it.cardId))+(it.dir==='up'?'↑':'↓')).join(g.logic==='or'?' 또는 ':' 그리고 ');
+    return items;
+  }).join(' → ');
+}
+function detectCycle(chain){
+  if(chain.length<2) return false;
+  const lastIds = chain[chain.length-1].items.map(i=>i.cardId).sort().join(',');
+  for(let i=0;i<chain.length-1;i++){
+    const ids = chain[i].items.map(it=>it.cardId).sort().join(',');
+    if(ids===lastIds && ids!=='') return true;
+  }
+  return false;
+}
+
+function openLogEditModal(card, entry, onSaved){
+  const html = `${modalHeader('기록 수정')}
+    <div class="field"><textarea id="log-edit-text">${escHtml(entry.text)}</textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal style="flex:1;">취소</button>
+      <button class="btn btn-primary" id="log-edit-save" style="flex:1;">저장</button>
+    </div>`;
+  showModal(html, {onMount:(panel, close)=>{
+    const ta = panel.querySelector('#log-edit-text');
+    ta.focus();
+    panel.querySelector('#log-edit-save').addEventListener('click', ()=>{
+      const t = ta.value.trim();
+      if(!t){ toast('내용을 입력하세요'); return; }
+      entry.text = t;
+      DB.upsertCard(card);
+      close(); toast('수정했습니다');
+      if(onSaved) onSaved();
+    });
+  }});
+}
+
+function openCardDetail(id){
+  const card = DB.getCard(id);
+  if(!card){ toast('카드를 찾을 수 없습니다'); return; }
+  const cat = card.majorCategory;
+  let body = `<div class="chips" style="margin-bottom:10px;">
+      <span class="chip">${CATS[cat].label}</span>
+      ${card.pinned?`<span class="chip pin">고정됨</span>`:''}
+      ${card.tags.map(t=>`<span class="chip tag">${escHtml(t)}</span>`).join('')}
+    </div>`;
+  if(card.definition) body += `<p class="muted" style="font-size:13.5px; line-height:1.6;">${escHtml(card.definition).replace(/\n/g,'<br>')}</p>`;
+
+  if(cat==='growth'){
+    body += `<div class="detail-section">
+      <div class="section-title">한계치</div>
+      <p style="font-size:14px;">${escHtml(card.limitText)||'<span class="faint">아직 입력되지 않음</span>'}</p>
+      <div class="timeline">
+        ${(card.limitHistory||[]).slice().reverse().map(h=>`<div class="t-item"><span class="ts">${fmtTsShort(h.ts)}</span>${escHtml(h.value)}</div>`).join('') || '<div class="faint t-item">갱신 이력 없음 — 이 궤적이 곧 레벨업 기록입니다.</div>'}
+      </div>
+    </div>`;
+  }
+  if(GAUGE_CATS.includes(cat)){
+    body += `<div class="detail-section"><div class="section-title">현재 상태</div>${gaugeHtml(card.zone)}
+      <div class="dir-toggle" style="margin-top:10px;" id="detail-zone-toggle">
+        ${ZONES.map((z,i)=>`<button type="button" data-zone="${i}" style="font-size:11px;" class="${i===card.zone?zoneClass(i):''}">${z}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+  if(EVENT_CATS.includes(cat)){
+    body += `<div class="detail-section">
+      <div class="section-title">${cat==='buff'?'버프':'디버프'}</div>
+      <label class="checkline" style="margin-top:8px;"><input type="checkbox" id="detail-active" ${card.active?'checked':''}> 현재 걸려 있음</label>
+      ${card.nextDate?`<p class="faint num" style="font-size:12px; margin-top:6px;">다음 발생: ${card.nextDate}${card.cycleDays?(' (주기 '+card.cycleDays+'일)'):''}</p>`:''}
+    </div>`;
+  }
+  if(['buff','debuff','activity','skill','equipment','environment'].includes(cat)){
+    body += `<div class="detail-section"><div class="section-title">효과</div><div class="chips">${effectsChipsHtml(card.effects)}</div></div>`;
+  }
+  if(ACTION_CATS.includes(cat)){
+    const cnt = completionCountFor(card.id);
+    const lv = levelInfo(cnt);
+    body += `<div class="detail-section">
+      <div class="section-title">수행 횟수</div>
+      <div class="level-row"><span class="level-badge">Lv.${lv.level}</span><div class="level-bar"><i style="width:${Math.round(100*lv.progress/lv.need)}%;"></i></div><span class="faint num" style="font-size:11px;">${lv.progress}/${lv.need}</span></div>
+      <p class="faint num" style="font-size:11.5px; margin-top:6px;">누적 완료 ${cnt}회</p>
+    </div>`;
+  }
+  if(cat==='skill'){
+    body += `<div class="detail-section"><div class="section-title">숙련도 기록</div>
+      <div class="timeline">${(card.proficiencyLog||[]).map(p=>`<div class="t-item"><span class="ts">${fmtTsShort(p.ts)}</span>${escHtml(p.text)}</div>`).join('') || '<div class="faint t-item">아직 없음 — 완료 횟수는 쌓이는데 향상 기록이 없다면, 스킬 태그가 맞는지 점검해보세요.</div>'}</div>
+      <div class="log-add"><input type="text" id="prof-input" placeholder="스스로 정의한 향상된 점"><button class="btn btn-ghost" id="prof-add">추가</button></div>
+    </div>`;
+  }
+  if(cat==='equipment'){
+    body += `<div class="detail-section"><div class="section-title">장비</div>
+      <p style="font-size:13.5px;">상태: <b style="color:${card.status==='installed'?'var(--sage)':'var(--text-faint)'}">${card.status==='installed'?'설치됨':'해제됨'}</b></p>
+      ${card.environmentId?`<p class="faint" style="font-size:12.5px;">적용 환경: ${escHtml(cardNameById(card.environmentId))}</p>`:''}
+      ${card.autoUninstallEventId?`<p class="faint" style="font-size:12px;">"${escHtml(cardNameById(card.autoUninstallEventId))}" 활성화 시 자동 해제</p>`:''}
+      <button class="btn btn-ghost" id="toggle-equip" style="margin-top:8px;">${card.status==='installed'?'해제하기':'설치하기'}</button>
+    </div>`;
+  }
+  if(cat==='environment'){
+    const linkedEquip = DB.getCardsByCat('equipment').filter(e=>e.environmentId===card.id);
+    body += `<div class="detail-section"><div class="section-title">이 환경에 연결된 장비</div>
+      ${linkedEquip.length ? `<div class="chips">${linkedEquip.map(e=>`<span class="chip">${escHtml(e.name)} ${e.status==='installed'?'· 설치됨':'· 해제됨'}</span>`).join('')}</div>` : '<p class="faint" style="font-size:12.5px;">아직 연결된 장비가 없습니다.</p>'}
+    </div>`;
+  }
+  if(cat==='mission'){
+    const subj = card.subjectId ? DB.getCard(card.subjectId) : null;
+    body += `<div class="detail-section"><div class="section-title">미션</div>
+      ${subj?`<p style="font-size:13.5px;">주제 행동: <b>${escHtml(subj.name)}</b></p>`:''}
+      <p class="faint" style="font-size:12.5px;">${escHtml(card.criteria||'')}</p>
+      <p class="faint num" style="font-size:11.5px; margin-top:4px;">빈도: ${card.frequencyType==='daily'?'매일':(card.frequencyType==='weekN'?'주 '+card.frequencyCount+'회':'월 '+card.frequencyCount+'회')} · 기간 ${card.durationWeeks}주 · ${card.attemptNumber>1?(card.attemptNumber+'회째 도전'):'첫 도전'}</p>
+      <p class="faint" style="font-size:11.5px;">${card.active?'진행 중':'종료됨'}${!card.active?' · '+(card.endedAt?fmtTsShort(card.endedAt):''):''}</p>
+      ${!card.active?`<button class="btn btn-ghost" id="restart-mission" style="margin-top:8px;">다시 시작하기</button>`:''}
+      ${card.active?(()=>{
+        let days='';
+        const base = new Date(new Date().toDateString());
+        const startD = parseDate(card.startDate);
+        for(let i=6;i>=0;i--){
+          const d = addDays(base, -i);
+          const ds = fmtDate(d);
+          const before = startD && d < startD;
+          const on = card.performanceLogs.some(p=>p.date===ds && p.result);
+          days += `<button class="tiny-btn" data-day-check="${ds}" ${before?'disabled':''} style="flex:1; padding:7px 2px; text-align:center; line-height:1.4; ${on?'background:var(--amber-tint); border-color:var(--amber); color:var(--amber);':''} ${before?'opacity:.3;':''}">${WEEKDAY_LABEL[d.getDay()]}<br><span class="num" style="font-size:10px;">${d.getDate()}</span></button>`;
+        }
+        return `<div class="section-title" style="margin-top:16px;">최근 7일 체크</div>
+          <div style="display:flex; gap:4px;">${days}</div>
+          <p class="faint" style="font-size:11px; margin-top:6px;">기록을 깜빡한 날은 소급해서 체크할 수 있습니다.</p>`;
+      })():''}
+      <div class="section-title" style="margin-top:16px;">수행 로그</div>
+      <div class="timeline">${card.performanceLogs.slice(0,20).map(p=>`<div class="t-item"><span class="ts">${p.date}</span>수행함</div>`).join('') || '<div class="faint t-item">없음</div>'}</div>
+      <div class="section-title" style="margin-top:16px;">경험담</div>
+      <div class="timeline">${card.experienceLogs.map(e=>`<div class="t-item"><span class="ts">${fmtTsShort(e.ts)}</span>${escHtml(e.text)}</div>`).join('') || '<div class="faint t-item">없음</div>'}</div>
+    </div>`;
+  }
+
+  const rels = relationshipsInvolving(card.id);
+  if(rels.length){
+    body += `<div class="detail-section"><div class="section-title">상호관계</div>
+      ${rels.map(r=>`<div class="card-row" style="cursor:default;"><span style="font-size:13px;">${relationshipText(r)}</span>${detectCycle(r.chain)?'<span class="chip dday" style="margin-left:6px;">순환</span>':''}</div>`).join('')}
+    </div>`;
+  }
+
+  body += `<div class="detail-section"><div class="section-title">기록</div>
+    <div class="timeline">${card.log.map(l=>`<div class="t-item"><span class="ts">${fmtTs(l.ts)}</span>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <span style="flex:1;">${escHtml(l.text)}</span>
+        <span style="display:flex; gap:2px; flex-shrink:0;">
+          <span class="x" data-edit-log="${l.id}" style="cursor:pointer;">✎</span>
+          <span class="x" data-del-log="${l.id}" style="cursor:pointer;">×</span>
+        </span>
+      </div>
+    </div>`).join('') || '<div class="faint t-item">없음</div>'}</div>
+    <div class="log-add"><input type="text" id="log-input" placeholder="관측·경험담 추가"><button class="btn btn-ghost" id="log-add">추가</button></div>
+  </div>`;
+
+  if(card.history && card.history.length){
+    body += `<div class="detail-section"><div class="section-title">이력</div>
+      <div class="timeline">${card.history.slice(0,12).map(h=>`<div class="t-item"><span class="ts">${fmtTs(h.ts)}</span>${escHtml(h.text)}</div>`).join('')}</div>
+    </div>`;
+  }
+
+  body += `<div class="modal-actions">
+    <button class="btn btn-ghost" id="detail-edit" style="flex:1;">수정</button>
+    <button class="btn btn-ghost" id="detail-pin" style="flex:1;">${card.pinned?'고정 해제':'상단 고정'}</button>
+  </div>`;
+
+  const html = modalHeader(card.name) + body;
+  showModal(html, {onMount:(panel, close)=>{
+    panel.querySelector('#detail-edit').addEventListener('click', ()=>{ close(); openCardForm(cat, card.id); });
+    panel.querySelector('#detail-pin').addEventListener('click', ()=>{
+      card.pinned = !card.pinned; DB.upsertCard(card); close(); render(); toast(card.pinned?'상단에 고정했습니다':'고정을 해제했습니다');
+    });
+    const logAdd = panel.querySelector('#log-add');
+    if(logAdd) logAdd.addEventListener('click', ()=>{
+      const v = panel.querySelector('#log-input').value.trim();
+      if(v){ DB.addLog(card.id, v); close(); openCardDetail(card.id); }
+    });
+    panel.querySelectorAll('[data-edit-log]').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const entry = card.log.find(l=>l.id===el.dataset.editLog);
+        if(!entry) return;
+        openLogEditModal(card, entry, ()=>{ close(); openCardDetail(card.id); });
+      });
+    });
+    panel.querySelectorAll('[data-del-log]').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        if(!confirm('이 기록을 삭제할까요?')) return;
+        card.log = card.log.filter(l=>l.id!==el.dataset.delLog);
+        DB.upsertCard(card);
+        close(); openCardDetail(card.id);
+      });
+    });
+    const profAdd = panel.querySelector('#prof-add');
+    if(profAdd) profAdd.addEventListener('click', ()=>{
+      const v = panel.querySelector('#prof-input').value.trim();
+      if(v){ card.proficiencyLog=card.proficiencyLog||[]; card.proficiencyLog.unshift({id:uid(),ts:nowIso(),text:v}); DB.upsertCard(card); close(); openCardDetail(card.id); }
+    });
+    const toggleEquip = panel.querySelector('#toggle-equip');
+    if(toggleEquip) toggleEquip.addEventListener('click', ()=>{
+      toggleEquipStatus(card.id); close(); render(); toast('상태를 변경했습니다');
+    });
+    const restartBtn = panel.querySelector('#restart-mission');
+    if(restartBtn) restartBtn.addEventListener('click', ()=>{ close(); restartMission(card.id); });
+    panel.querySelectorAll('[data-day-check]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const nowOn = toggleMissionCheckDate(card.id, btn.dataset.dayCheck);
+        toast(nowOn ? '체크했습니다' : '체크를 취소했습니다');
+        render();
+        close(); openCardDetail(card.id);
+      });
+    });
+    const activeCk = panel.querySelector('#detail-active');
+    if(activeCk) activeCk.addEventListener('change', ()=>{
+      toggleEventActive(card.id, activeCk.checked);
+      render(); toast('상태를 갱신했습니다');
+    });
+    const zoneToggle = panel.querySelector('#detail-zone-toggle');
+    if(zoneToggle){
+      zoneToggle.querySelectorAll('button').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          const z = parseInt(b.dataset.zone);
+          card.zone = z;
+          card.zoneHistory = card.zoneHistory||[];
+          card.zoneHistory.unshift({id:uid(), ts:nowIso(), zone:z});
+          DB.upsertCard(card); close(); openCardDetail(card.id);
+        });
+      });
+    }
+  }});
+}
+
+/* =========================================================
+   활동 탭
+   ========================================================= */
+function renderActivityTab(){
+  const filter = APP.activityFilter;
+  const cats = filter==='all' ? ACTION_CATS : [filter];
+  const cards = DB.getCardsByCats(cats).sort(sortByPinThenRecency);
+
+  let out = `<div class="segmented" id="activity-seg">
+    <button data-f="all" class="${filter==='all'?'active':''}">전체</button>
+    <button data-f="activity" class="${filter==='activity'?'active':''}">활동</button>
+    <button data-f="skill" class="${filter==='skill'?'active':''}">스킬</button>
+  </div>`;
+
+  if(!cards.length){
+    out += `<div class="empty-state">
+      <div class="glyph">↗</div>
+      <p>${filter==='skill' ? '아직 등록된 스킬이 없습니다.' : filter==='activity' ? '아직 등록된 활동이 없습니다.' : '아직 등록된 활동·스킬이 없습니다.'}<br>반복하면 쉬워지고 뭔가 남으면 스킬, 그냥 하는 것이면 활동입니다.<br>아래 ＋ 버튼으로 만들어보세요.</p>
+    </div>`;
+    return out;
+  }
+
+  cards.forEach(c=>{
+    out += renderActionRow(c);
+  });
+  return out;
+}
+function renderActionRow(c){
+  const cnt = completionCountFor(c.id);
+  const lv = levelInfo(cnt);
+  const missions = missionsForSubject(c.id);
+  const activeMissions = missions.filter(m=>m.active);
+  return `<div class="card-row" data-open="${c.id}">
+      <div class="row-top">
+        <span class="name">${escHtml(c.name)}${c.pinned?' <span style="color:var(--amber);">📌</span>':''}</span>
+        <span class="cat">${CATS[c.majorCategory].label}</span>
+      </div>
+      ${c.definition?`<div class="def">${escHtml(c.definition)}</div>`:''}
+      <div class="level-row">
+        <span class="level-badge">Lv.${lv.level}</span>
+        <div class="level-bar"><i style="width:${Math.round(100*lv.progress/lv.need)}%;"></i></div>
+        <span class="faint num" style="font-size:11px;">${lv.progress}/${lv.need}</span>
+      </div>
+      <div class="faint num" style="font-size:11px; margin-top:6px;">누적 완료 ${cnt}회${activeMissions.length?(' · 진행 중 미션 '+activeMissions.length+'개'):''}</div>
+      ${c.majorCategory==='skill' ? `<div class="faint" style="font-size:11.5px; margin-top:4px;">숙련도 기록 ${(c.proficiencyLog||[]).length}개${(c.proficiencyLog||[]).length===0 && cnt>0 ? ' — 완료는 쌓이는데 향상 기록이 없다면 스킬 태그를 재검토해보세요' : ''}</div>` : ''}
+      ${(c.effects&&c.effects.length)?`<div class="chips" style="margin-top:7px;">${effectsChipsHtml(c.effects)}</div>`:''}
+      ${tagsHtml(c.tags)}
+    </div>`;
+}
+function bindActivityTab(){
+  const view = document.getElementById('view');
+  view.querySelectorAll('#activity-seg button').forEach(b=>{
+    b.addEventListener('click', ()=>{ APP.activityFilter = b.dataset.f; render(); });
+  });
+  view.querySelectorAll('[data-open]').forEach(el=>{
+    el.addEventListener('click', ()=>openCardDetail(el.dataset.open));
+  });
+}
+
+/* =========================================================
+   환경 탭 (이벤트 · 장비 · 환경)
+   ========================================================= */
+function renderEnvironmentTab(){
+  const sub = APP.envSub;
+  let out = `<div class="segmented" id="env-seg">
+    <button data-s="event" class="${sub==='event'?'active':''}">이벤트</button>
+    <button data-s="equipment" class="${sub==='equipment'?'active':''}">장비</button>
+    <button data-s="context" class="${sub==='context'?'active':''}">환경</button>
+  </div>`;
+
+  if(sub==='event') out += renderEnvEventList();
+  else if(sub==='equipment') out += renderEnvEquipmentList();
+  else out += renderEnvEnvironmentList();
+  return out;
+}
+function renderEnvEventList(){
+  const cards = DB.getCardsByCats(EVENT_CATS).sort(sortByPinThenRecency);
+  if(!cards.length){
+    return `<div class="empty-state"><div class="glyph">⚡</div><p>아직 등록된 버프·디버프가 없습니다.<br>트리거(발동 조건)와 효과를 기록해보세요.<br>아래 ＋ 버튼으로 만들어보세요.</p></div>`;
+  }
+  return cards.map(renderEnvEventRow).join('');
+}
+function renderEnvEventRow(c){
+  let ddayStr = '';
+  if(c.nextDate){
+    const d = daysBetween(new Date(new Date().toDateString()), parseDate(c.nextDate));
+    ddayStr = `D${d===0?'-DAY':(d>0?('-'+d):('+'+(-d)))}`;
+  }
+  return `<div class="card-row" data-open="${c.id}">
+      <div class="row-top">
+        <span class="name">${escHtml(c.name)}${c.pinned?' <span style="color:var(--amber);">📌</span>':''}</span>
+        <span class="cat">${CATS[c.majorCategory].label}</span>
+      </div>
+      <div class="chips" style="margin-top:7px;">
+        ${c.active?`<span class="chip ${c.majorCategory}">지금 걸려 있음</span>`:''}
+        ${ddayStr?`<span class="chip dday">${ddayStr}</span>`:''}
+      </div>
+      ${(c.effects&&c.effects.length)?`<div class="chips" style="margin-top:5px;">${effectsChipsHtml(c.effects)}</div>`:''}
+      ${tagsHtml(c.tags)}
+      <div style="margin-top:9px;">
+        <button class="tiny-btn" data-toggle-event="${c.id}">${c.active?'해제하기':'지금 걸기'}</button>
+      </div>
+    </div>`;
+}
+function renderEnvEquipmentList(){
+  const cards = DB.getCardsByCat('equipment').sort(sortByPinThenRecency);
+  if(!cards.length){
+    return `<div class="empty-state"><div class="glyph">▭</div><p>아직 등록된 장비가 없습니다.<br>설치해두면 의지력 소모 없이 알아서 보정하는 것들을 기록해보세요.<br>아래 ＋ 버튼으로 만들어보세요.</p></div>`;
+  }
+  return cards.map(renderEnvEquipmentRow).join('');
+}
+function renderEnvEquipmentRow(c){
+  return `<div class="card-row" data-open="${c.id}">
+      <div class="row-top">
+        <span class="name">${escHtml(c.name)}${c.pinned?' <span style="color:var(--amber);">📌</span>':''}</span>
+        <span class="cat">${CATS[c.majorCategory].label}</span>
+      </div>
+      ${c.definition?`<div class="def">${escHtml(c.definition)}</div>`:''}
+      <div class="chips" style="margin-top:7px;">
+        <span class="chip ${c.status==='installed'?'buff':''}">${c.status==='installed'?'설치됨':'해제됨'}</span>
+        ${c.environmentId?`<span class="chip">${escHtml(cardNameById(c.environmentId))}</span>`:''}
+        ${c.autoUninstallEventId?`<span class="chip dday">"${escHtml(cardNameById(c.autoUninstallEventId))}" 시 자동 해제</span>`:''}
+      </div>
+      ${(c.effects&&c.effects.length)?`<div class="chips" style="margin-top:5px;">${effectsChipsHtml(c.effects)}</div>`:''}
+      ${tagsHtml(c.tags)}
+      <div style="margin-top:9px;">
+        <button class="tiny-btn" data-toggle-equip="${c.id}">${c.status==='installed'?'해제하기':'설치하기'}</button>
+      </div>
+    </div>`;
+}
+function renderEnvEnvironmentList(){
+  const cards = DB.getCardsByCat('environment').sort(sortByPinThenRecency);
+  if(!cards.length){
+    return `<div class="empty-state"><div class="glyph">◈</div><p>환경은 장비가 작동하는 맥락·장소입니다 (예: 혼자 있는 집).<br>아직 등록된 환경이 없습니다.<br>아래 ＋ 버튼으로 만들어보세요.</p></div>`;
+  }
+  return cards.map(c=>{
+    const linkedEquip = DB.getCardsByCat('equipment').filter(e=>e.environmentId===c.id);
+    return `<div class="card-row" data-open="${c.id}">
+      <div class="row-top">
+        <span class="name">${escHtml(c.name)}${c.pinned?' <span style="color:var(--amber);">📌</span>':''}</span>
+        <span class="cat">${CATS[c.majorCategory].label}</span>
+      </div>
+      ${c.definition?`<div class="def">${escHtml(c.definition)}</div>`:''}
+      ${(c.effects&&c.effects.length)?`<div class="chips" style="margin-top:7px;">${effectsChipsHtml(c.effects)}</div>`:''}
+      <div class="faint num" style="font-size:11px; margin-top:6px;">연결된 장비 ${linkedEquip.length}개</div>
+      ${linkedEquip.length?`<div class="chips" style="margin-top:6px;">${linkedEquip.map(e=>`<span class="chip ${e.status==='installed'?'buff':''}">${escHtml(e.name)}</span>`).join('')}</div>`:''}
+      ${tagsHtml(c.tags)}
+    </div>`;
+  }).join('');
+}
+function bindEnvironmentTab(){
+  const view = document.getElementById('view');
+  view.querySelectorAll('#env-seg button').forEach(b=>{
+    b.addEventListener('click', ()=>{ APP.envSub = b.dataset.s; render(); });
+  });
+  view.querySelectorAll('[data-toggle-event]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      toggleEventActive(btn.dataset.toggleEvent);
+      render(); toast('상태를 갱신했습니다');
+    });
+  });
+  view.querySelectorAll('[data-toggle-equip]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      toggleEquipStatus(btn.dataset.toggleEquip);
+      render(); toast('상태를 변경했습니다');
+    });
+  });
+  view.querySelectorAll('[data-open]').forEach(el=>{
+    el.addEventListener('click', ()=>openCardDetail(el.dataset.open));
+  });
+}
+
+/* =========================================================
+   캐릭터 탭
+   ========================================================= */
+function renderCharacterTab(){
+  let out = `<div class="segmented" id="char-seg">
+    <button data-sub="sheet" class="${APP.charSub==='sheet'?'active':''}">시트</button>
+    <button data-sub="status" class="${APP.charSub==='status'?'active':''}">상태창</button>
+    <button data-sub="relations" class="${APP.charSub==='relations'?'active':''}">관계</button>
+  </div>`;
+  if(APP.charSub==='sheet') out += renderCharSheet();
+  else if(APP.charSub==='status') out += renderCharStatus();
+  else out += renderCharRelations();
+  return out;
+}
+function renderCharSheet(){
+  const traits = DB.getCardsByCat('trait').sort(sortByPinThenRecency);
+  const growths = DB.getCardsByCat('growth').sort(sortByPinThenRecency);
+  let out = `<div class="section-title">기질</div>`;
+  if(!traits.length) out += `<div class="empty-state" style="padding:20px 10px;"><p>변하지 않는 설정값을 기록해보세요. 자책이 아니라 빌드 참고용입니다.</p></div>`;
+  traits.forEach(c=>{
+    out += `<div class="card-row" data-open="${c.id}"><div class="row-top"><span class="name">${escHtml(c.name)}</span></div>${c.definition?`<div class="def">${escHtml(c.definition)}</div>`:''}${tagsHtml(c.tags)}</div>`;
+  });
+  out += `<div class="section-title" style="margin-top:20px;">성장 스탯</div>`;
+  if(!growths.length) out += `<div class="empty-state" style="padding:20px 10px;"><p>훈련으로 변하는 스탯입니다. 한계치를 텍스트로 적어두면, 갱신될 때마다 그 궤적이 레벨업 기록이 됩니다.</p></div>`;
+  growths.forEach(c=>{
+    const hist = c.limitHistory||[];
+    const trail = hist.slice(-3).map(h=>escHtml(h.value)).join(' → ');
+    out += `<div class="card-row" data-open="${c.id}">
+      <div class="row-top"><span class="name">${escHtml(c.name)}</span><span class="cat">${hist.length}회 갱신</span></div>
+      <div class="def">${escHtml(c.limitText)||'<span class="faint">한계치 미입력</span>'}</div>
+      ${trail?`<div class="faint num" style="font-size:11px; margin-top:6px;">${trail}</div>`:''}
+    </div>`;
+  });
+  return out;
+}
+function renderCharStatus(){
+  const resources = DB.getCardsByCat('resource').sort(sortByPinThenRecency);
+  const conditions = DB.getCardsByCat('condition').sort(sortByPinThenRecency);
+  const activeBuffs = DB.getCardsByCat('buff').filter(c=>c.active);
+  const activeDebuffs = DB.getCardsByCat('debuff').filter(c=>c.active);
+  const equip = DB.getCardsByCat('equipment');
+  let out = `<div class="section-title">현재 걸린 버프 / 디버프</div>`;
+  if(!activeBuffs.length && !activeDebuffs.length){
+    out += `<p class="faint" style="font-size:12.5px; margin-bottom:16px;">활성화된 이벤트 없음</p>`;
+  } else {
+    out += `<div class="chips" style="margin-bottom:16px;">
+      ${activeDebuffs.map(c=>`<span class="chip debuff" data-open="${c.id}" style="cursor:pointer;">${escHtml(c.name)}</span>`).join('')}
+      ${activeBuffs.map(c=>`<span class="chip buff" data-open="${c.id}" style="cursor:pointer;">${escHtml(c.name)}</span>`).join('')}
+    </div>`;
+  }
+  const ddayEvents = DB.getCardsByCats(EVENT_CATS).filter(c=>c.nextDate);
+  if(ddayEvents.length){
+    out += `<div class="section-title">주기 이벤트</div><div class="chips" style="margin-bottom:16px;">`;
+    ddayEvents.forEach(c=>{
+      const d = daysBetween(new Date(new Date().toDateString()), parseDate(c.nextDate));
+      out += `<span class="chip dday" data-open="${c.id}" style="cursor:pointer;">${escHtml(c.name)} D${d===0?'-DAY':(d>0?('-'+d):('+'+(-d)))}</span>`;
+    });
+    out += `</div>`;
+  }
+  out += `<div class="section-title">자원</div>`;
+  if(!resources.length) out += `<p class="faint" style="font-size:12.5px; margin-bottom:16px;">소모되고 회복되는 자원을 등록해보세요. 숫자 대신 5단계로 표현합니다.</p>`;
+  resources.forEach(c=>{
+    out += `<div class="card-row" data-open="${c.id}"><div class="row-top"><span class="name">${escHtml(c.name)}</span></div>${gaugeHtml(c.zone)}</div>`;
+  });
+  out += `<div class="section-title" style="margin-top:16px;">컨디션</div>`;
+  if(!conditions.length) out += `<p class="faint" style="font-size:12.5px; margin-bottom:16px;">몸과 마음의 컨디션을 등록해보세요.</p>`;
+  conditions.forEach(c=>{
+    out += `<div class="card-row" data-open="${c.id}"><div class="row-top"><span class="name">${escHtml(c.name)}</span></div>${gaugeHtml(c.zone)}</div>`;
+  });
+  const installed = equip.filter(e=>e.status==='installed');
+  out += `<div class="section-title" style="margin-top:16px;">설치된 장비</div>`;
+  if(!installed.length) out += `<p class="faint" style="font-size:12.5px;">없음</p>`;
+  else out += `<div class="chips">${installed.map(e=>`<span class="chip" data-open="${e.id}" style="cursor:pointer;">${escHtml(e.name)}</span>`).join('')}</div>`;
+  return out;
+}
+function renderCharRelations(){
+  const rels = DB.relationships();
+  if(!rels.length){
+    return `<div class="empty-state"><div class="glyph">→</div><p>스탯 간의 인과관계를 조립식 문장으로 기록해보세요.<br>악순환·선순환의 발견이 가장 큰 수확입니다.</p></div>`;
+  }
+  return rels.map(r=>`
+    <div class="card-row" data-open-rel="${r.id}">
+      <div class="row-top">
+        <span style="font-size:13.5px; line-height:1.5;">${relationshipText(r)}</span>
+        ${detectCycle(r.chain)?'<span class="chip dday">순환</span>':''}
+      </div>
+      <div class="chips">${r.confidence?`<span class="chip">${CONF_LABEL[r.confidence]}</span>`:''}${r.note?`<span class="faint" style="font-size:12px;">${escHtml(r.note)}</span>`:''}</div>
+    </div>
+  `).join('');
+}
+function sortByPinThenRecency(a,b){
+  if(a.pinned!==b.pinned) return a.pinned?-1:1;
+  return b.updatedAt.localeCompare(a.updatedAt);
+}
+function bindCharacterTab(){
+  const view = document.getElementById('view');
+  view.querySelectorAll('#char-seg button').forEach(b=>{
+    b.addEventListener('click', ()=>{ APP.charSub = b.dataset.sub; render(); });
+  });
+  view.querySelectorAll('[data-open]').forEach(el=>{
+    el.addEventListener('click', ()=>openCardDetail(el.dataset.open));
+  });
+  view.querySelectorAll('[data-open-rel]').forEach(el=>{
+    el.addEventListener('click', ()=>openRelationForm(el.dataset.openRel));
+  });
+}
+
+/* =========================================================
+   상호관계 빌더 (8장)
+   ========================================================= */
+function openRelationForm(existingId){
+  const isEdit = !!existingId;
+  const rel = isEdit ? JSON.parse(JSON.stringify(DB.all().relationships[existingId])) : { id:uid(), confidence:null, note:'', chain:[{logic:'and', items:[]}], createdAt: nowIso() };
+  const allStatCards = DB.getCardsByCats(STAT_CATS).sort((a,b)=>a.name.localeCompare(b.name));
+
+  function statOptions(){
+    return `<option value="">카드 선택</option>${allStatCards.map(c=>`<option value="${c.id}">[${CATS[c.majorCategory].short}] ${escHtml(c.name)}</option>`).join('')}`;
+  }
+
+  function chainHtml(){
+    return rel.chain.map((g,gi)=>{
+      const itemsHtml = g.items.map((it,ii)=>`<span class="effect-tag ${it.dir}">${escHtml(cardNameById(it.cardId))}${it.dir==='up'?'↑':'↓'}</span> <span class="x" data-rm-item="${gi}:${ii}" style="cursor:pointer;">×</span>`).join(g.logic==='or' ? ' <span class="faint">또는</span> ' : ' <span class="faint">그리고</span> ');
+      const arrow = gi<rel.chain.length-1 ? '<div style="text-align:center; color:var(--amber); margin:2px 0;">↓</div>' : '';
+      return `<div class="list-mini" data-group-box="${gi}">
+        <div class="item" style="flex-wrap:wrap; align-items:flex-start; gap:8px;">
+          <span style="flex:1;">${itemsHtml || '<span class="faint">비어 있음</span>'}</span>
+          <span class="x" data-rm-group="${gi}" title="이 단계 삭제" style="cursor:pointer;">🗑</span>
+        </div>
+        <div class="field-row" style="margin-top:8px; align-items:center;">
+          <select data-g-target="${gi}" style="flex:2;">${statOptions()}</select>
+          <div class="dir-toggle" data-g-dir="${gi}" data-dir-value="up" style="flex:0 0 80px;">
+            <button type="button" data-g-up="${gi}" class="active-up">↑</button>
+            <button type="button" data-g-down="${gi}">↓</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-block" data-g-add="${gi}" style="margin-top:8px; padding:8px;">이 단계에 카드 추가</button>
+        ${g.items.length>1 ? `
+        <div class="dir-toggle" data-g-logic="${gi}" style="margin-top:8px;">
+          <button type="button" data-g-logic-and="${gi}" class="${g.logic!=='or'?'active-up':''}">AND</button>
+          <button type="button" data-g-logic-or="${gi}" class="${g.logic==='or'?'active-up':''}">OR</button>
+        </div>` : ''}
+      </div>${arrow}`;
+    }).join('');
+  }
+
+  const html = `${modalHeader(isEdit?'상호관계 수정':'새 상호관계')}
+    <div id="rel-chain">${chainHtml()}</div>
+    <div id="rel-cycle-note">${detectCycle(rel.chain) ? '<p style="color:var(--amber); font-size:12.5px; margin:8px 0;">⟲ 순환 감지됨 — 악순환 또는 선순환의 발견입니다.</p>' : ''}</div>
+    <button type="button" class="btn btn-ghost btn-block" id="rel-add-step" style="margin-top:4px;">＋ 새 단계 추가</button>
+    <hr class="div">
+    <div class="field" style="margin-top:14px;"><label>확신도</label>
+      <select id="rel-conf">
+        <option value="" ${!rel.confidence?'selected':''}>없음</option>
+        <option value="guess" ${rel.confidence==='guess'?'selected':''}>추측</option>
+        <option value="observed" ${rel.confidence==='observed'?'selected':''}>몇 번 관측됨</option>
+        <option value="certain" ${rel.confidence==='certain'?'selected':''}>확실</option>
+      </select>
+    </div>
+    <div class="field"><label>메모 (선택)</label><input type="text" id="rel-note" value="${escHtml(rel.note||'')}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal style="flex:1;">취소</button>
+      <button class="btn btn-primary" id="rel-save" style="flex:1;">저장</button>
+    </div>
+    ${isEdit?`<button class="btn btn-danger btn-block" id="rel-delete" style="margin-top:10px;">삭제</button>`:''}
+  `;
+
+  showModal(html, {onMount:(panel, close)=>{
+    function refresh(){
+      panel.querySelector('#rel-chain').outerHTML = `<div id="rel-chain">${chainHtml()}</div>`;
+      panel.querySelector('#rel-cycle-note').innerHTML = detectCycle(rel.chain) ? '<p style="color:var(--amber); font-size:12.5px; margin:8px 0;">⟲ 순환 감지됨 — 악순환 또는 선순환의 발견입니다.</p>' : '';
+    }
+
+    // Single delegated listener on the panel survives repeated #rel-chain re-renders.
+    panel.addEventListener('click', (e)=>{
+      const rmItem = e.target.closest('[data-rm-item]');
+      if(rmItem){
+        const [gi,ii] = rmItem.dataset.rmItem.split(':').map(Number);
+        rel.chain[gi].items.splice(ii,1);
+        refresh();
+        return;
+      }
+      const rmGroup = e.target.closest('[data-rm-group]');
+      if(rmGroup){
+        const gi = parseInt(rmGroup.dataset.rmGroup);
+        if(rel.chain.length<=1){ toast('최소 한 단계는 남아 있어야 합니다'); return; }
+        rel.chain.splice(gi,1);
+        refresh();
+        return;
+      }
+      const upBtn = e.target.closest('[data-g-up]');
+      if(upBtn){
+        const wrap = upBtn.closest('[data-g-dir]');
+        wrap.dataset.dirValue = 'up';
+        wrap.querySelector('[data-g-up]').classList.add('active-up');
+        wrap.querySelector('[data-g-down]').classList.remove('active-down');
+        return;
+      }
+      const downBtn = e.target.closest('[data-g-down]');
+      if(downBtn){
+        const wrap = downBtn.closest('[data-g-dir]');
+        wrap.dataset.dirValue = 'down';
+        wrap.querySelector('[data-g-down]').classList.add('active-down');
+        wrap.querySelector('[data-g-up]').classList.remove('active-up');
+        return;
+      }
+      const logicAnd = e.target.closest('[data-g-logic-and]');
+      if(logicAnd){
+        const gi = parseInt(logicAnd.dataset.gLogicAnd);
+        rel.chain[gi].logic = 'and';
+        refresh();
+        return;
+      }
+      const logicOr = e.target.closest('[data-g-logic-or]');
+      if(logicOr){
+        const gi = parseInt(logicOr.dataset.gLogicOr);
+        rel.chain[gi].logic = 'or';
+        refresh();
+        return;
+      }
+      const addBtn = e.target.closest('[data-g-add]');
+      if(addBtn){
+        const gi = parseInt(addBtn.dataset.gAdd);
+        const box = panel.querySelector(`[data-group-box="${gi}"]`);
+        const sel = box.querySelector(`[data-g-target="${gi}"]`);
+        const dirWrap = box.querySelector(`[data-g-dir="${gi}"]`);
+        if(!sel.value){ toast('카드를 선택하세요'); return; }
+        rel.chain[gi].items.push({cardId: sel.value, dir: dirWrap.dataset.dirValue || 'up'});
+        refresh();
+        return;
+      }
+      if(e.target.closest('#rel-add-step')){
+        const last = rel.chain[rel.chain.length-1];
+        if(!last.items.length){ toast('현재 마지막 단계에 카드를 먼저 추가하세요'); return; }
+        rel.chain.push({logic:'and', items:[]});
+        refresh();
+        return;
+      }
+    });
+
+    panel.querySelector('#rel-save').addEventListener('click', ()=>{
+      const cleanChain = rel.chain.filter(g=>g.items.length);
+      if(cleanChain.length<1){ toast('최소 한 단계 이상 카드를 추가하세요'); return; }
+      rel.chain = cleanChain;
+      rel.confidence = panel.querySelector('#rel-conf').value || null;
+      rel.note = panel.querySelector('#rel-note').value.trim();
+      DB.upsertRelationship(rel);
+      close(); render(); toast('상호관계를 저장했습니다');
+    });
+    if(isEdit){
+      panel.querySelector('#rel-delete').addEventListener('click', ()=>{
+        if(confirm('이 상호관계를 삭제할까요?')){ DB.deleteRelationship(rel.id); close(); render(); toast('삭제했습니다'); }
+      });
+    }
+  }});
+}
+
+/* =========================================================
+   도감 탭
+   ========================================================= */
+function usageScore(c){
+  let usage = c.log.length + (c.history?c.history.length:0);
+  if(ACTION_CATS.includes(c.majorCategory)) usage += completionCountFor(c.id)*2;
+  const days = Math.max(0, daysBetween(parseDate(fmtDate(new Date(c.updatedAt))), new Date(new Date().toDateString())));
+  const recency = Math.max(0, 30-days);
+  return usage*1.5 + recency;
+}
+function isMissionLinked(c){
+  if(c.majorCategory==='mission') return true;
+  return DB.getCardsByCat('mission').some(m=>m.subjectId===c.id);
+}
+function encFilteredCards(){
+  const f = APP.encFilter;
+  let cards = Object.values(DB.all().cards);
+  if(f.q){
+    const q = f.q.toLowerCase();
+    cards = cards.filter(c=> c.name.toLowerCase().includes(q) || c.tags.some(t=>t.toLowerCase().includes(q)));
+  }
+  if(f.cats.length) cards = cards.filter(c=>f.cats.includes(c.majorCategory));
+  if(f.missionLinked===true) cards = cards.filter(isMissionLinked);
+  const scores = new Map(cards.map(c=>[c.id, usageScore(c)]));
+  cards.sort((a,b)=>{
+    if(a.pinned!==b.pinned) return a.pinned?-1:1;
+    return scores.get(b.id)-scores.get(a.id);
+  });
+  return cards;
+}
+function encResultsHtml(){
+  const cards = encFilteredCards();
+  let out = `<div class="faint num" style="font-size:11px; margin-bottom:10px;">${cards.length}개</div>`;
+  if(!cards.length){
+    out += `<div class="empty-state"><div class="glyph">◈</div><p>조건에 맞는 카드가 없습니다.</p></div>`;
+  }
+  cards.forEach(c=>{
+    out += `<div class="card-row" data-open="${c.id}">
+      <div class="row-top">
+        <span class="name">${escHtml(c.name)}${c.pinned?' <span style="color:var(--amber);">📌</span>':''}</span>
+        <span class="cat">${CATS[c.majorCategory].label}</span>
+      </div>
+      ${c.definition?`<div class="def">${escHtml(c.definition)}</div>`:''}
+      ${GAUGE_CATS.includes(c.majorCategory)?gaugeHtml(c.zone):''}
+      ${ACTION_CATS.includes(c.majorCategory)?(()=>{const lv=levelInfo(completionCountFor(c.id));return `<div class="level-row"><span class="level-badge">Lv.${lv.level}</span><div class="level-bar"><i style="width:${Math.round(100*lv.progress/lv.need)}%;"></i></div></div>`;})():''}
+      ${tagsHtml(c.tags)}
+      ${isMissionLinked(c) && c.majorCategory!=='mission' ? `<div class="chips"><span class="chip dday">미션 걸림</span></div>` : ''}
+    </div>`;
+  });
+  return out;
+}
+function renderEncyclopediaTab(){
+  const f = APP.encFilter;
+  let out = `<input type="text" class="search-box" id="enc-search" placeholder="이름 · 태그 검색" value="${escHtml(f.q)}">`;
+  out += `<div class="filter-bar" id="enc-cat-filter">
+    ${Object.keys(CATS).map(c=>`<span class="filter-chip ${f.cats.includes(c)?'active':''}" data-cat="${c}">${CATS[c].label}</span>`).join('')}
+  </div>`;
+  out += `<div class="filter-bar" id="enc-misc-filter">
+    <span class="filter-chip ${f.missionLinked===true?'active':''}" data-ml="1">미션 걸린 카드만</span>
+  </div>`;
+  out += `<div id="enc-results">${encResultsHtml()}</div>`;
+  return out;
+}
+function bindEncResults(container){
+  container.querySelectorAll('[data-open]').forEach(el=>{
+    el.addEventListener('click', ()=>openCardDetail(el.dataset.open));
+  });
+}
+function bindEncyclopediaTab(){
+  const view = document.getElementById('view');
+  // 검색: 전체 재렌더 대신 결과 목록만 갱신 (입력창 포커스 유지)
+  view.querySelector('#enc-search').addEventListener('input', (e)=>{
+    APP.encFilter.q = e.target.value;
+    const box = view.querySelector('#enc-results');
+    box.innerHTML = encResultsHtml();
+    bindEncResults(box);
+  });
+  view.querySelectorAll('#enc-cat-filter .filter-chip').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const c = el.dataset.cat;
+      const idx = APP.encFilter.cats.indexOf(c);
+      if(idx>=0) APP.encFilter.cats.splice(idx,1); else APP.encFilter.cats.push(c);
+      el.classList.toggle('active');
+      const box = view.querySelector('#enc-results');
+      box.innerHTML = encResultsHtml();
+      bindEncResults(box);
+    });
+  });
+  view.querySelectorAll('#enc-misc-filter .filter-chip').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      APP.encFilter.missionLinked = APP.encFilter.missionLinked===true ? null : true;
+      el.classList.toggle('active');
+      const box = view.querySelector('#enc-results');
+      box.innerHTML = encResultsHtml();
+      bindEncResults(box);
+    });
+  });
+  bindEncResults(view.querySelector('#enc-results'));
+}
+
+/* =========================================================
+   결산 탭
+   ========================================================= */
+function weekCompletionForCard(cardId, start, end){
+  let n = 0;
+  DB.getCardsByCat('mission').forEach(m=>{
+    if(m.subjectId!==cardId) return;
+    m.performanceLogs.forEach(p=>{
+      if(!p.result) return;
+      const d = parseDate(p.date);
+      if(d>=start && d<=end) n++;
+    });
+  });
+  return n;
+}
+function cardsCreatedInRange(cats, start, end){
+  return DB.getCardsByCats(cats).filter(c=>{
+    const d = new Date(new Date(c.createdAt).toDateString());
+    return d>=start && d<=end;
+  });
+}
+function logsInRange(start, end){
+  let n = 0;
+  Object.values(DB.all().cards).forEach(c=>{
+    (c.log||[]).forEach(l=>{ const d=new Date(new Date(l.ts).toDateString()); if(d>=start && d<=end) n++; });
+  });
+  return n;
+}
+function relationshipsCreatedInRange(start, end){
+  return DB.relationships().filter(r=>{
+    const d = new Date(new Date(r.createdAt).toDateString());
+    return d>=start && d<=end;
+  });
+}
+function discoveriesInRange(start, end){
+  const out = [];
+  relationshipsCreatedInRange(start,end).forEach(r=>{
+    if(detectCycle(r.chain)) out.push(`순환 발견: ${relationshipText(r)}`);
+    else out.push(`새 상호관계: ${relationshipText(r)}`);
+  });
+  return out;
+}
+
+function renderSettlementTab(){
+  let out = `<div class="segmented" id="settle-seg">
+    <button data-v="week" class="${APP.settleView==='week'?'active':''}">주간</button>
+    <button data-v="month" class="${APP.settleView==='month'?'active':''}">월간</button>
+  </div>`;
+  if(APP.settleView==='week') out += renderWeekSettlement();
+  else out += renderMonthSettlement();
+  return out;
+}
+
+function renderWeekSettlement(){
+  const {start,end} = weekRangeForOffset(APP.settleOffset);
+  const prevRange = weekRangeForOffset(APP.settleOffset+1);
+  const weekKey = fmtDate(start);
+
+  let out = `<div class="week-nav">
+    <button id="wk-prev">‹</button>
+    <div class="wk-label">${fmtTsShort2(start)} – ${fmtTsShort2(end)}${APP.settleOffset===0?' · 이번 주':''}</div>
+    <button id="wk-next" ${APP.settleOffset===0?'disabled style="opacity:.3;"':''}>›</button>
+  </div>`;
+
+  // 1. activity report
+  const actionCards = DB.getCardsByCats(ACTION_CATS).filter(c=>completionCountFor(c.id)>0 || missionsForSubject(c.id).length>0);
+  const rows = actionCards.map(c=>{
+    const cur = weekCompletionForCard(c.id, start, end);
+    const prev = weekCompletionForCard(c.id, prevRange.start, prevRange.end);
+    return {c, cur, prev};
+  }).sort((a,b)=>b.cur-a.cur);
+  out += `<div class="section-title">활동 리포트</div>`;
+  if(!rows.length) out += `<p class="faint" style="font-size:12.5px; margin-bottom:16px;">관측된 활동이 없습니다.</p>`;
+  rows.forEach(r=>{
+    const arrow = r.cur>r.prev?'↑':(r.cur<r.prev?'↓':'→');
+    const cls = r.cur>r.prev?'up':(r.cur<r.prev?'down':'flat');
+    out += `<div class="report-row"><span style="font-size:13.5px;">${escHtml(r.c.name)}</span><span class="trend ${cls}">${r.cur}회 ${arrow}</span></div>`;
+  });
+
+  // 2. mission report
+  out += `<div class="section-title" style="margin-top:20px;">미션 성적표</div>`;
+  const missions = DB.getCardsByCat('mission').filter(m=>{
+    return m.active || (m.endedAt && new Date(m.endedAt)>=start);
+  });
+  if(!missions.length) out += `<p class="faint" style="font-size:12.5px; margin-bottom:10px;">진행 중인 미션이 없습니다.</p>`;
+  missions.forEach(m=>{
+    const prog = missionPeriodProgress(m, start, end);
+    const done = prog.done, total = prog.total;
+    const weekOf = missionWeekOf(m);
+    const reviewed = m.lastReview && m.lastReview.weekKey===weekKey;
+    out += `<div class="mission-card">
+      <div class="mtitle" style="font-size:14px;">${escHtml(m.name)}</div>
+      <div class="mmeta">${pipsHtml(done,total)}<span class="faint num" style="font-size:11px;">${prog.monthly?'월 기준 · ':''}${Math.min(weekOf,m.durationWeeks)}/${m.durationWeeks}주</span></div>
+      <div class="check-row">
+        <button class="tiny-btn" data-review="${m.id}:continue" style="flex:1; padding:8px;">${reviewed && m.lastReview.decision==='continue' ? '✓ 계속' : '계속'}</button>
+        <button class="tiny-btn" data-review="${m.id}:adjust" style="flex:1; padding:8px;">조정</button>
+        <button class="tiny-btn" data-review="${m.id}:retire" style="flex:1; padding:8px;">은퇴</button>
+      </div>
+    </div>`;
+  });
+
+  // 3. record production volume
+  const statCreated = cardsCreatedInRange(STAT_CATS, start, end).length;
+  const eventCreated = cardsCreatedInRange(EVENT_CATS, start, end).length;
+  const obsCreated = logsInRange(start, end);
+  const relCreated = relationshipsCreatedInRange(start,end).length;
+  const missionCreated = cardsCreatedInRange(['mission'], start, end).length;
+  out += `<div class="section-title" style="margin-top:20px;">기록 생산량</div>
+    <div class="stat-grid">
+      <div class="cell"><div class="n">${statCreated}</div><div class="l">스탯</div></div>
+      <div class="cell"><div class="n">${eventCreated}</div><div class="l">이벤트</div></div>
+      <div class="cell"><div class="n">${obsCreated}</div><div class="l">관측</div></div>
+      <div class="cell"><div class="n">${relCreated}</div><div class="l">상호관계</div></div>
+      <div class="cell"><div class="n">${missionCreated}</div><div class="l">도전 횟수</div></div>
+    </div>
+    <p class="faint" style="font-size:11px; margin-top:8px;">달성이 아니라 설계 활동량 자체를 세는 지표입니다. 시도만으로 가치 있습니다.</p>`;
+
+  // 4. discoveries
+  const disc = discoveriesInRange(start,end);
+  if(disc.length){
+    out += `<div class="section-title" style="margin-top:20px;">이번 주의 발견</div>`;
+    disc.forEach(d=>{ out += `<div class="report-row"><span style="font-size:13px;">${escHtml(d)}</span></div>`; });
+  }
+
+  // 5. one-line reflection
+  const refl = DB.all().settings.reflections[weekKey] || '';
+  out += `<div class="section-title" style="margin-top:20px;">한 줄 회고</div>
+    <textarea id="settle-reflection" placeholder="다음 주에 반영할 것 (비워도 됩니다)">${escHtml(refl)}</textarea>
+    <button class="btn btn-ghost btn-block" id="settle-save-reflection" style="margin-top:8px;">저장</button>`;
+
+  // 6. backup reminder (조용한 표시)
+  if(Object.keys(DB.all().cards).length > 0){
+    const lb = DB.all().settings.lastBackupAt;
+    let msg;
+    if(!lb){
+      msg = '백업 기록 없음 — 설정에서 JSON 내보내기를 해두면 안전합니다';
+    } else {
+      const d = daysBetween(new Date(new Date(lb).toDateString()), new Date(new Date().toDateString()));
+      msg = '마지막 백업: ' + (d===0 ? '오늘' : d+'일 전') + (d>=14 ? ' — 내보내기를 권장합니다' : '');
+    }
+    out += `<p class="faint num" style="font-size:11px; margin-top:16px; text-align:center;">${msg}</p>`;
+  }
+
+  return out;
+}
+
+function renderMonthSettlement(){
+  const today = new Date();
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const monthEnd = new Date(today.getFullYear(), today.getMonth()+1, 0);
+  let out = `<div class="week-nav"><div class="wk-label" style="flex:1; text-align:left; font-size:14px; color:var(--text);">${today.getFullYear()}년 ${today.getMonth()+1}월</div></div>`;
+
+  const actionCards = DB.getCardsByCats(ACTION_CATS).filter(c=>completionCountFor(c.id)>0);
+  out += `<div class="section-title">이번 달 추세</div>`;
+  actionCards.forEach(c=>{
+    const cur = weekCompletionForCard(c.id, monthStart, monthEnd);
+    out += `<div class="report-row"><span style="font-size:13.5px;">${escHtml(c.name)}</span><span class="trend num">${cur}회</span></div>`;
+  });
+  if(!actionCards.length) out += `<p class="faint" style="font-size:12.5px;">데이터 없음</p>`;
+
+  const disc = discoveriesInRange(monthStart, monthEnd);
+  out += `<div class="section-title" style="margin-top:20px;">이 달의 레벨업 · 발견</div>`;
+  const limitUpdates = [];
+  DB.getCardsByCat('growth').forEach(c=>{
+    (c.limitHistory||[]).forEach(h=>{
+      const d = new Date(new Date(h.ts).toDateString());
+      if(d>=monthStart && d<=monthEnd) limitUpdates.push(`${c.name} 한계치 갱신: ${h.value}`);
+    });
+  });
+  const all = limitUpdates.concat(disc);
+  if(!all.length) out += `<p class="faint" style="font-size:12.5px;">아직 없음</p>`;
+  all.forEach(d=>{ out += `<div class="report-row"><span style="font-size:13px;">${escHtml(d)}</span></div>`; });
+
+  return out;
+}
+
+function bindSettlementTab(){
+  const view = document.getElementById('view');
+  const seg = view.querySelector('#settle-seg');
+  if(seg) seg.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ APP.settleView=b.dataset.v; APP.settleOffset=0; render(); }));
+  const prev = view.querySelector('#wk-prev'); if(prev) prev.addEventListener('click', ()=>{ APP.settleOffset++; render(); });
+  const next = view.querySelector('#wk-next'); if(next) next.addEventListener('click', ()=>{ if(APP.settleOffset>0){APP.settleOffset--; render();} });
+  view.querySelectorAll('[data-review]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const [id, decision] = btn.dataset.review.split(':');
+      handleMissionReview(id, decision);
+    });
+  });
+  const saveRefl = view.querySelector('#settle-save-reflection');
+  if(saveRefl) saveRefl.addEventListener('click', ()=>{
+    const {start} = weekRangeForOffset(APP.settleOffset);
+    const weekKey = fmtDate(start);
+    const val = view.querySelector('#settle-reflection').value.trim();
+    DB.all().settings.reflections[weekKey] = val;
+    DB.save();
+    toast('회고를 저장했습니다');
+  });
+}
+function handleMissionReview(id, decision){
+  const m = DB.getCard(id); if(!m) return;
+  const {start} = weekRangeForOffset(APP.settleOffset);
+  const weekKey = fmtDate(start);
+  m.lastReview = { weekKey, decision, ts: nowIso() };
+  if(decision==='retire'){
+    m.active=false; m.endedAt=nowIso();
+    DB.addHistoryLocal(m, '결산 재심사에서 은퇴 결정 (정상 절차)');
+    DB.upsertCard(m); render(); toast('미션을 은퇴시켰습니다');
+  } else if(decision==='adjust'){
+    DB.upsertCard(m);
+    editMissionForm(id);
+  } else {
+    DB.addHistoryLocal(m, '결산 재심사: 계속');
+    DB.upsertCard(m); render(); toast('계속 진행합니다');
+  }
+}
+
+/* 미션 수정 (조정) */
+function editMissionForm(id){
+  const m = DB.getCard(id); if(!m) return;
+  const actionCards = DB.getCardsByCats(ACTION_CATS).sort((a,b)=>a.name.localeCompare(b.name));
+  const html = `${modalHeader('미션 조정')}
+    <div class="field"><label>주제 행동</label>
+      <select id="m-subject">
+        <option value="">선택 안 함</option>
+        ${actionCards.map(c=>`<option value="${c.id}" ${m.subjectId===c.id?'selected':''}>[${CATS[c.majorCategory].short}] ${escHtml(c.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>미션 이름</label><input type="text" id="m-name" value="${escHtml(m.name)}"></div>
+    <div class="field-row">
+      <div class="field"><label>빈도</label>
+        <select id="m-freqtype">
+          <option value="daily" ${m.frequencyType==='daily'?'selected':''}>매일</option>
+          <option value="weekN" ${m.frequencyType==='weekN'?'selected':''}>주 N회</option>
+          <option value="monthN" ${m.frequencyType==='monthN'?'selected':''}>월 N회</option>
+        </select>
+      </div>
+      <div class="field" id="m-freqcount-wrap"><label>N회</label><input type="number" id="m-freqcount" value="${m.frequencyCount}" min="1"></div>
+    </div>
+    <div class="field"><label>회당 완료 판정선</label><input type="text" id="m-criteria" value="${escHtml(m.criteria||'')}"></div>
+    <div class="field"><label>기간(주)</label><input type="number" id="m-duration" value="${m.durationWeeks}" min="1"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-modal style="flex:1;">취소</button>
+      <button class="btn btn-primary" id="save-mission-edit" style="flex:1;">저장</button>
+    </div>`;
+  showModal(html, {onMount:(panel, close)=>{
+    const freqType = panel.querySelector('#m-freqtype');
+    const freqWrap = panel.querySelector('#m-freqcount-wrap');
+    function syncFreq(){ freqWrap.style.display = freqType.value==='daily' ? 'none' : 'block'; }
+    freqType.addEventListener('change', syncFreq); syncFreq();
+    panel.querySelector('#save-mission-edit').addEventListener('click', ()=>{
+      const name = panel.querySelector('#m-name').value.trim();
+      if(!name){ toast('이름을 입력하세요'); return; }
+      m.name = name;
+      m.subjectId = panel.querySelector('#m-subject').value || null;
+      m.frequencyType = freqType.value;
+      m.frequencyCount = parseInt(panel.querySelector('#m-freqcount').value)||1;
+      m.criteria = panel.querySelector('#m-criteria').value.trim();
+      m.durationWeeks = parseInt(panel.querySelector('#m-duration').value)||4;
+      DB.addHistoryLocal(m, '결산 재심사에서 조건 조정됨');
+      DB.upsertCard(m);
+      close(); render(); toast('미션을 조정했습니다');
+    });
+  }});
+}
+
+/* =========================================================
+   설정 (주 시작 요일, 백업 내보내기/가져오기)
+   ========================================================= */
+function openSettings(){
+  const wsd = DB.all().settings.weekStartDay;
+  const html = `${modalHeader('설정')}
+    <div class="field"><label>주의 시작 요일</label>
+      <select id="set-weekstart">
+        ${WEEKDAY_LABEL.map((w,i)=>`<option value="${i}" ${wsd===i?'selected':''}>${w}요일</option>`).join('')}
+      </select>
+    </div>
+    <hr class="div">
+    <div class="field">
+      <label>백업</label>
+      <button class="btn btn-ghost btn-block" id="export-btn" style="margin-bottom:8px;">JSON으로 내보내기</button>
+      <label class="btn btn-ghost btn-block" style="display:flex; cursor:pointer;">
+        JSON 가져오기 (덮어씌움)
+        <input type="file" id="import-file" accept="application/json" style="display:none;">
+      </label>
+    </div>
+    <p class="faint" style="font-size:11px; margin-top:10px;">데이터는 이 기기의 브라우저(localStorage)에만 저장됩니다. 다른 기기로 옮기려면 내보내기 후 가져오기를 이용하세요.</p>
+    <div class="modal-actions"><button class="btn btn-primary btn-block" data-close-modal>닫기</button></div>
+  `;
+  showModal(html, {onMount:(panel, close)=>{
+    panel.querySelector('#set-weekstart').addEventListener('change', (e)=>{
+      DB.all().settings.weekStartDay = parseInt(e.target.value);
+      DB.save(); render();
+    });
+    panel.querySelector('#export-btn').addEventListener('click', ()=>{
+      const blob = new Blob([DB.exportJSON()], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'levelup_backup_'+todayStr()+'.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      DB.all().settings.lastBackupAt = nowIso();
+      DB.save();
+      toast('내보냈습니다');
+    });
+    panel.querySelector('#import-file').addEventListener('change', (e)=>{
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          DB.importJSON(reader.result);
+          toast('가져왔습니다');
+          close(); render();
+        }catch(err){ toast('가져오기 실패: 올바른 백업 파일인지 확인하세요'); }
+      };
+      reader.readAsText(file);
+    });
+  }});
+}
+
+/* =========================================================
+   초기화
+   ========================================================= */
+function init(){
+  DB.load();
+  document.querySelectorAll('#tabbar button').forEach(b=>{
+    b.addEventListener('click', ()=>setTab(b.dataset.tab));
+  });
+  document.getElementById('settings-btn').addEventListener('click', openSettings);
+  render();
+
+  let lastRenderDay = todayStr();
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden) return;
+    if(todayStr() !== lastRenderDay && !document.querySelector('.modal-overlay')){
+      lastRenderDay = todayStr();
+      render();
+    }
+  });
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{
+      navigator.serviceWorker.register('sw_levelup.js').catch(()=>{});
+    });
+  }
+}
+init();
+</script>
+</body>
+</html>
